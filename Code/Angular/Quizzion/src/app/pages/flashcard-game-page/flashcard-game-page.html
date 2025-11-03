@@ -1,0 +1,26 @@
+<div id="flashcard-game-page">
+    <nav>
+        <app-navigation-banner></app-navigation-banner>
+    </nav>
+    <body>
+        <div id="flashcard-display-area">
+            <div class="flashcard" [id]="questionState()">
+                {{questionCardText()}}
+            </div>
+            <div class="flashcard" [id]="answerState()">
+                {{answerCardText()}}
+            </div>
+            <button id="toggleButton" matIconButton (click)="toggleDisplayedText()">
+                    <mat-icon>autorenew</mat-icon>
+            </button>
+        </div>
+        <div id="index"> {{index() + ' / ' + setLength}} </div>
+        <div id="action-buttons-area">
+            <button matFab extend class="action-button" (click)="redirectToSetPage()">Arrêter</button>
+            <button matFab extended class="action-button" (click)="nextCard()">
+                Suivant
+                <mat-icon>arrow_forward</mat-icon>
+            </button>
+        </div>
+    </body>
+</div>

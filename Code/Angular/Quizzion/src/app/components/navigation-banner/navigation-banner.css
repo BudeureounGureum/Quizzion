@@ -1,0 +1,47 @@
+#navigation-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    background: #FFF;
+    height: fit-content;
+    padding-top: 15px;
+}
+
+#content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1000px;
+}
+
+h1 {
+    display: flex;
+    width: fit-content;
+    height: fit-content;
+    color: #4A0662;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 100%; /* 60px */
+}
+
+#LoginButton {
+    background: #4A148C !important;
+    width: fit-content;
+    height: fit-content;
+
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 60px; /* 225% */
+    letter-spacing: 1.25px;
+}
+
+#seperator {
+    width: 100%;
+    border-bottom: 2px solid #E0E0E0;
+}
