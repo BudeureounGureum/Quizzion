@@ -19,7 +19,7 @@ export class NavigationBanner {
   redirectToLoginPage() {
     this.userSubscription = this.userService.getUser(1).subscribe({
       next: (result: User | null) => {this.router.navigate(['flashcard-game-page']);},
-      error: err => {console.error('Error fetching user:', err);}
+      error: err => {this.router.navigate(['flashcard-game-page']);}//console.error('Error fetching user:', err);}
     });
   }
 

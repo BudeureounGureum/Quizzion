@@ -1,20 +1,20 @@
 import { ITag } from "../interfaces/tag-interface";
 
 export class Tag {
-  private id: number;
-  private name: string;
+  private readonly id_: number;
+  private readonly name_: string;
 
   constructor(tagData: ITag) {
-    this.id = tagData.id;
-    this.name = tagData.name;
+    this.id_ = tagData.id? tagData.id : -1;
+    this.name_ = tagData.name;
   }
 
-  public get getId(): number {
-    return this.id;
+  public get id(): number {
+    return this.id_;
   }
 
-  public get getName(): string {
-    return this.name;
+  public get name(): string {
+    return this.name_;
   }
 
   public static fromJson(tagData: ITag): Tag {

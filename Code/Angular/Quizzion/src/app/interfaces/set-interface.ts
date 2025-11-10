@@ -1,11 +1,11 @@
-import {IQuestion} from '../interfaces/question-interface';
-import {ITag} from '../interfaces/tag-interface';
 
 export interface ISet {
-    id: number;
-    title: string;
-    lessonPath?: string;
-    public: boolean;
-    readonly questions: IQuestion[];
-    tags: ITag[];
+    readonly id?: number;
+    readonly title: string;
+    readonly lessonPath?: string;
+    readonly public: boolean;
+    readonly creatorID: number;
+    // readonly userSave?: number[];
+    readonly tags: number[];
+    readonly questions: number[];
 }

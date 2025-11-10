@@ -27,6 +27,40 @@ body {
     align-items: center;
 }
 
+.flashcard-group-shown{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    height: 180px;
+    border-radius: 20px;
+    background: #F4F4F4;
+    box-shadow: 0 2px 2px 2px rgba(0, 0, 0, 0.25);
+    font-size: 8px;
+    padding: 10px;
+    text-align: center;
+    line-height: 12px;
+}
+
+.flashcard-group-hidden{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    height: 1800px;
+    border-radius: 20px;
+    background: #F4F4F4;
+    box-shadow: 0 2px 2px 2px rgba(0, 0, 0, 0.25);
+    font-size: 8px;
+    padding: 10px;
+    text-align: center;
+    line-height: 12px;
+}
+
 .flashcard{
     position: absolute;
     display: flex;
@@ -89,14 +123,14 @@ body {
     top: 30px;
     left: 0px;
     z-index: 2;
-    animation: toFront 600ms ease-in;
+    animation: toFront 400ms ease-in;
 }
 
 #hidden-flashcard {
     top: 0px;
     left: 45px;
     z-index: 1;
-    animation: toBack 600ms ease-in;
+    animation: toBack 400ms ease-in;
 }
 
 #toggleButton {

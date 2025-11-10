@@ -26,10 +26,10 @@ export class FlashcardGamePage {
     { wording: 'Question 1', answer: 'Answer 1' },
     { wording: 'Question 2', answer: 'Answer 2' },
   ];*/
-  private readonly cards: question[] = this.userService.user()?.savedSets()[0].getQuestions.map( q => {
+  private readonly cards: question[] = this.userService.user()?.savedSets()[0].questions().map( q => {
     return {
-      wording: q.getWording,
-      answer: q.getAnswer
+      wording: q.wording,
+      answer: q.answer
     };
   }) || [{wording: 'No cards available', answer: 'No cards available'}];
   private readonly _index = signal<number>(1);
@@ -37,6 +37,8 @@ export class FlashcardGamePage {
   private readonly isShowingQuestion = signal<boolean>(true);
   readonly questionState = computed<string>(() => this.isShowingQuestion()? 'shown-flashcard' : 'hidden-flashcard');
   readonly answerState = computed<string>(() => this.isShowingQuestion()? 'hidden-flashcard' : 'shown-flashcard');
+  readonly firstQuestionAnswerState = computed<string>(() => this._index()%2 === 0? 'flashcard-group-hidden' : 'flashcard-group-shown');
+  readonly secondQuestionAnswerState = computed<string>(() => this._index()%2 === 0? 'flashcard-group-shown' : 'flashcard-group-hidden');
   private readonly _setLength: number = this.cards.length // computed<number>(() => this.cards.length);
 
   get setLength(): number {return this._setLength;};

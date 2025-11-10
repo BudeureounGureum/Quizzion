@@ -1,21 +1,20 @@
 import { signal } from '@angular/core';
 import { Set } from './set';
 import { IQuestion } from '../interfaces/question-interface';
-import { Tag } from './tag';
 
 export class Question {
-  private id: number;
-  private questionType: string
-  private wording: string;
-  private answer: string;
-  private questionSet = signal<Set|null>(null);
+  private readonly id_: number;
+  private questionType_: number
+  private wording_: string;
+  private answer_: string;
+  readonly questionSet = signal<Set|null>(null);
 
   constructor(questionData: IQuestion) {
-    this.id = questionData.id? questionData.id : -1;
-    this.questionType = Tag.fromJson(questionData.questionType).getName;
-    this.wording = questionData.wording;
-    this.answer = questionData.answer;
-    this.questionSet.set(Set.fromJson(questionData.questionSet));
+    this.id_ = questionData.id? questionData.id : -1;
+    this.questionType_ = questionData.questionType; //Tag.fromJson(questionData.questionType).getName;
+    this.wording_ = questionData.wording;
+    this.answer_ = questionData.answer;
+    //this.questionSet.set(Set.fromJson(questionData.questionSet));
   }
 
   static fromJson(questionData: IQuestion): Question {
@@ -29,19 +28,20 @@ export class Question {
     return question;
   }
 
-  public get getId(): number {
-    return this.id;
+  public get id(): number {
+    return this.id_;
   }
 
-  public get getQuestionType(): string {
-    return this.questionType;
+  public get questionType(): number {
+    return this.questionType_;
   }
 
-  public get getWording(): string {
-    return this.wording;
+  public get wording(): string {
+    return this.wording_;
   }
 
-  public get getAnswer(): string {
-    return this.answer;
+  public get answer(): string {
+    return this.answer_;
   }
+
 }

@@ -7,7 +7,7 @@ import { Set } from '../models/set';
   providedIn: 'root'
 })
 export class SetService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private readonly BackEndURL = 'http://localhost:8090';
 
   /*getCreatedSets(userID: number): Observable<Set[]> {

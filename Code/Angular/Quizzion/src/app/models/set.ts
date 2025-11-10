@@ -2,62 +2,68 @@ import { signal } from '@angular/core';
 import { Question } from './question';
 import { Tag } from './tag';
 import { ISet } from '../interfaces/set-interface';
-import { ITag } from '../interfaces/tag-interface';
-import { IQuestion } from '../interfaces/question-interface';
 
 export class Set{
-  private readonly id: number;
-  private title: string;
-  private lessonPath: string;
-  private public: boolean;
-  private questions = signal<Question[]>([]);
-  private tags = signal<Tag[]>([]);
+  private readonly id_: number;
+  private title_: string;
+  private lessonPath_: string;
+  private public_: boolean;
+  private readonly creatorID_: number;
+  // usersSave on s'en fou??
+  readonly tags = signal<Tag[]>([]);
+  readonly questions = signal<Question[]>([]);
 
   constructor(setData: ISet) {
-    this.id = setData.id;
-    this.title = setData.title;
-    this.lessonPath = setData.lessonPath? setData.lessonPath : '';
-    this.public = true;//setData.isPublic;
-    if(setData.questions){
-      this.questions.set(setData.questions.map((q: IQuestion) => Question.fromJson(q)));
-    }
-    if(setData.tags){
-      this.tags.set(setData.tags.map((t: ITag) => Tag.fromJson(t)));
-    }
+    this.id_ = setData.id? setData.id : -1;
+    this.title_ = setData.title;
+    this.lessonPath_ = setData.lessonPath? setData.lessonPath : '';
+    this.public_ = true;//setData.isPublic;
+    this.creatorID_ = setData.creatorID;
+    // if(setData.questions){
+    //   this.questions.set(setData.questions.map((q: IQuestion) => Question.fromJson(q)));
+    // }
+    // if(setData.tags){
+    //   this.tags.set(setData.tags.map((t: ITag) => Tag.fromJson(t)));
+    // }
   }
 
-  public get getId(): number {
-    return this.id;
+  public get id(): number {
+    return this.id_;
   }
 
-  public get getTitle(): string {
-    return this.title;
+  public get title(): string {
+    return this.title_;
   }
 
-  public get getLessonPath(): string {
-    return this.lessonPath;
+  public get lessonPath(): string {
+    return this.lessonPath_;
   }
 
-  public get isPublic(): boolean {
-    return this.public;
+  public get public(): boolean {
+    return this.public_;
   }
 
-  public get getQuestions(): Question[] {
-    return [...this.questions()];
+  public get creatorID(): number {
+    return this.creatorID_;
   }
 
-  public get getTags(): Tag[] {
-    let result: Tag[] = Object.assign([], this.tags); 
-    return result;
-  }
+  // public get getQuestions(): Question[] {
+  //   return [...this.questions()];
+  // }
+
+  // public get getTags(): Tag[] {
+  //   let result: Tag[] = Object.assign([], this.tags); 
+  //   return result;
+  // }
 
   public static fromJson(setData: ISet): Set {
     const set = new Set(
       {
-      id: setData.id,
+      id: setData.id? setData.id : -1,
       title: setData.title,
       lessonPath: setData.lessonPath? setData.lessonPath : '',
       public: setData.public,
+      creatorID: setData.creatorID,
       questions: setData.questions,
       tags: setData.tags
       }

@@ -11,7 +11,7 @@ export class UserService {
   private readonly http = inject(HttpClient);
   private readonly BackEndURL: string = 'http://localhost:8090';
 
-  user = signal<User | null>(null);
+  readonly user = signal<User | null>(null);
 
   getUser(id: number) : Observable<User | null> {
     return this.http.get<IUser>(this.BackEndURL + '/api/user/'+id).pipe(

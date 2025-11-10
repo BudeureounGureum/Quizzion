@@ -1,28 +1,28 @@
 import { signal } from '@angular/core';
 import { IUser } from '../interfaces/user-interface';
 import { Set } from './set';
-import { ISet } from '../interfaces/set-interface';
 
 export class User {
   readonly id: number;
-  username = signal<string>('');
-  password = signal<string>('');
+  readonly username = signal<string>('');
+  private readonly password = signal<string>('');
   readonly email: string;
-  revisionStreak = signal<number>(0);
-  creadtedSets = signal<Set[]>([]);
-  savedSets = signal<Set[]>([]);
+  readonly revisionStreak = signal<number>(0);
+  readonly creadtedSets = signal<Set[]>([]);
+  readonly savedSets = signal<Set[]>([]);
+
   constructor(data: IUser){
-    this.id = data.id;
+    this.id = data.id? data.id : -1;
     this.username.set(data.username);
     this.password.set(data.password);
     this.email = data.email;
     this.revisionStreak.set(data.revisionStreak);
-    if(data.createdSets){
-      this.creadtedSets.set(data.createdSets.map((set: ISet) => Set.fromJson(set)));
-    }
-    if(data.savedSets){
-      this.savedSets.set(data.savedSets.map((set: ISet) => Set.fromJson(set)));
-    }
+    // if(data.createdSets){
+    //   this.creadtedSets.set(data.createdSets.map((set: ISet) => Set.fromJson(set)));
+    // }
+    // if(data.savedSets){
+    //   this.savedSets.set(data.savedSets.map((set: ISet) => Set.fromJson(set)));
+    // }
   }
 
   static fromJson(data: IUser): User {
