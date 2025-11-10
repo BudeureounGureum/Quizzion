@@ -1,0 +1,184 @@
+#flashcard-game-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 40px;
+}
+
+#flashcard-area{
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    height: 0;
+}
+
+#flashcard-display-area{
+    position: relative;
+    width: 400px;
+    height: 430px;
+    display: flex;
+    align-items: center;
+}
+
+.flashcard-group-shown{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    height: 180px;
+    border-radius: 20px;
+    background: #F4F4F4;
+    box-shadow: 0 2px 2px 2px rgba(0, 0, 0, 0.25);
+    font-size: 8px;
+    padding: 10px;
+    text-align: center;
+    line-height: 12px;
+}
+
+.flashcard-group-hidden{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    height: 1800px;
+    border-radius: 20px;
+    background: #F4F4F4;
+    box-shadow: 0 2px 2px 2px rgba(0, 0, 0, 0.25);
+    font-size: 8px;
+    padding: 10px;
+    text-align: center;
+    line-height: 12px;
+}
+
+.flashcard{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 360px;
+    height: 360px;
+    border-radius: 40px;
+    background: #F4F4F4;
+    box-shadow: 0 4px 4px 4px rgba(0, 0, 0, 0.25);
+    font-size: 16px;
+    padding: 20px;
+    text-align: center;
+    line-height: 25px;
+}
+
+@keyframes toFront{
+    0% {
+        top: 0px;
+        left: 45px;
+        z-index: 1;
+    }
+    60% {
+        
+    }
+    90% {
+        z-index: 1;
+        /*rotate: 15deg;*/
+    }
+    100% {
+        z-index: 2;
+        top: 30px;
+        left: 0px;
+        /*rotate: 0deg;*/
+    }
+}
+
+@keyframes toBack{
+    0% {
+        top: 30px;
+        left: 0px;
+        z-index: 2;
+    }
+    60% {
+        top: 0px;
+        left: 45px;
+        z-index: 2;
+        rotate: -10deg;
+    }
+    90% {
+    }
+    100% {
+        rotate: 0deg;
+        z-index: 1;
+    }
+}
+
+#shown-flashcard {
+    top: 30px;
+    left: 0px;
+    z-index: 2;
+    animation: toFront 400ms ease-in;
+}
+
+#hidden-flashcard {
+    top: 0px;
+    left: 45px;
+    z-index: 1;
+    animation: toBack 400ms ease-in;
+}
+
+#toggleButton {
+    position: absolute;
+    z-index: 2;
+    left: 390px;
+    height: 20px;
+    top: 15px;
+    background-color: transparent;
+    box-shadow: none;
+    display: flex;
+    justify-self: center;
+    align-items: center;
+    color: #4A148C;
+}
+
+#index {
+    position: relative; 
+    margin-left: 500px;
+    background-color: #babdbc;
+    border-radius: 30px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    width: 100px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#action-buttons-area {
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+    width: 100%;
+    max-width: 500px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.action-button {
+    background: #4A148C !important;
+    width: 120px;
+    height: 50px;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 50px; /* 225% */
+    letter-spacing: 1.25px;
+}
