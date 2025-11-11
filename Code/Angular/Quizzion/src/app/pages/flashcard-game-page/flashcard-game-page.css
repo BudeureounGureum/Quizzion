@@ -27,38 +27,10 @@ body {
     align-items: center;
 }
 
-.flashcard-group-shown{
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 180px;
-    height: 180px;
-    border-radius: 20px;
-    background: #F4F4F4;
-    box-shadow: 0 2px 2px 2px rgba(0, 0, 0, 0.25);
-    font-size: 8px;
-    padding: 10px;
-    text-align: center;
-    line-height: 12px;
-}
-
-.flashcard-group-hidden{
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 180px;
-    height: 1800px;
-    border-radius: 20px;
-    background: #F4F4F4;
-    box-shadow: 0 2px 2px 2px rgba(0, 0, 0, 0.25);
-    font-size: 8px;
-    padding: 10px;
-    text-align: center;
-    line-height: 12px;
+.flashcard-group {
+    position: relative;
+    width: 100%;
+    height: 100%;
 }
 
 .flashcard{
@@ -78,6 +50,7 @@ body {
     line-height: 25px;
 }
 
+/* Flip animations - only applied when .animate-flip class is present */
 @keyframes toFront{
     0% {
         top: 0px;
@@ -85,17 +58,16 @@ body {
         z-index: 1;
     }
     60% {
-        
+        rotate: 5deg;
     }
     90% {
         z-index: 1;
-        /*rotate: 15deg;*/
     }
     100% {
         z-index: 2;
         top: 30px;
         left: 0px;
-        /*rotate: 0deg;*/
+        rotate: 0deg;
     }
 }
 
@@ -112,6 +84,7 @@ body {
         rotate: -10deg;
     }
     90% {
+        z-index: 2;
     }
     100% {
         rotate: 0deg;
@@ -119,18 +92,82 @@ body {
     }
 }
 
-#shown-flashcard {
+/* Card transition animations - applied to the whole group */
+/* Forward animations (next card) */
+@keyframes slideOutLeft{
+    0% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-150%) scale(0.5);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInFromRight{
+    0% {
+        transform: translateX(150%) scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Backward animations (previous card) */
+@keyframes slideOutRight{
+    0% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(150%) scale(0.5);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInFromLeft{
+    0% {
+        transform: translateX(-150%) scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Base positions without animation */
+.shown-flashcard {
     top: 30px;
     left: 0px;
     z-index: 2;
-    animation: toFront 400ms ease-in;
 }
 
-#hidden-flashcard {
+.hidden-flashcard {
     top: 0px;
     left: 45px;
     z-index: 1;
-    animation: toBack 400ms ease-in;
+}
+
+/* Apply animations only when animate-flip class is present */
+.shown-flashcard.animate-flip {
+    animation: toFront 400ms ease-in-out;
+}
+
+.hidden-flashcard.animate-flip {
+    animation: toBack 400ms ease-in-out;
+}
+
+/* Apply transition animations to the group */
+.flashcard-group.transitioning-forward {
+    animation: slideOutLeft 500ms ease-in-out forwards, slideInFromRight 500ms ease-in-out 500ms forwards;
+}
+
+.flashcard-group.transitioning-backward {
+    animation: slideOutRight 500ms ease-in-out forwards, slideInFromLeft 500ms ease-in-out 500ms forwards;
 }
 
 #toggleButton {
@@ -145,6 +182,17 @@ body {
     justify-self: center;
     align-items: center;
     color: #4A148C;
+    transition: opacity 60ms linear;
+}
+
+#toggleButton.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#toggleButton.disabled {
+    pointer-events: none;
+    opacity: 0.5;
 }
 
 #index {
@@ -164,11 +212,17 @@ body {
 #action-buttons-area {
     display: flex;
     justify-content: center;
-    gap: 100px;
+    gap: 80px;
     width: 100%;
     max-width: 500px;
     padding-left: 20px;
     padding-right: 20px;
+}
+
+#movement-area {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
 }
 
 .action-button {
@@ -181,4 +235,17 @@ body {
     font-weight: 500;
     line-height: 50px; /* 225% */
     letter-spacing: 1.25px;
+}
+
+.movement-button {
+    background: #4A148C !important;
+    width: 60px;
+    height: 50px;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 50px; /* 225% */
+    letter-spacing: 1.25px;
+    border-radius: 20px;
 }

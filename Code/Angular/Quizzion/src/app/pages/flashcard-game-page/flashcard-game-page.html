@@ -4,25 +4,29 @@
     </nav>
     <body>
         <div id="flashcard-display-area">
-            <div [id]="firstQuestionAnswerState()">
-                <div class="flashcard" [id]="questionState()">
+            <div [class]="flashcardGroupClass()">
+                <div class="flashcard" [class]="questionState()">
                     {{questionCardText()}}
                 </div>
-                <div class="flashcard" [id]="answerState()">
+                <div class="flashcard" [class]="answerState()">
                     {{answerCardText()}}
                 </div>
             </div>
-            <button id="toggleButton" matIconButton (click)="toggleDisplayedText()">
+            <button id="toggleButton" [class]="toggleButtonClass()" matIconButton (click)="toggleDisplayedText()">
                     <mat-icon>autorenew</mat-icon>
             </button>
         </div>
         <div id="index"> {{index() + ' / ' + setLength}} </div>
         <div id="action-buttons-area">
-            <button matFab extend class="action-button" (click)="redirectToSetPage()">Arrêter</button>
-            <button matFab extended class="action-button" (click)="nextCard()">
-                Suivant
-                <mat-icon>arrow_forward</mat-icon>
-            </button>
+            <button matFab extend class="action-button" (click)="redirectToSetPage()">Finir la révision</button>
+            <div id="movement-area">
+                <button class="movement-button" matIconButton (click)="previousCard()">
+                    <mat-icon>arrow_backward</mat-icon>
+                </button>
+                <button class="movement-button" matIconButton (click)="nextCard()">
+                    <mat-icon>arrow_forward</mat-icon>
+                </button>
+            </div>
         </div>
     </body>
 </div>
