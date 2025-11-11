@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 @ControllerAdvice
 public class CustomExceptionHandler {
 
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ApiError> handleUserNotFoundException(UserNotFoundException e) {
+    @ExceptionHandler({UserNotFoundException.class, QuestionSetNotFound.class})
+    public ResponseEntity<ApiError> handleNotFoundException(UserNotFoundException e) {
         ApiError apiError = new ApiError(e.getMessage(), HttpStatus.NOT_FOUND, LocalDateTime.now());
         return new ResponseEntity<>(apiError, HttpStatus.NOT_FOUND);
     }
