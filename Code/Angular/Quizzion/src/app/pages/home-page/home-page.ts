@@ -105,7 +105,7 @@ export class HomePage implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Erreur lors du chargement des sets enregistrés:', err);
         this.savedSetsLoading.set(false);
-        this.loadSavedSets();
+        this.savedSets.set([]);
       }
     });
     
