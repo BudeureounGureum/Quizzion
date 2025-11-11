@@ -2,6 +2,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    overflow-x: hidden; /* Prevent horizontal scroll */
+    overflow-y: hidden; /* Prevent vertical scroll */
 }
 
 body {
@@ -10,6 +12,8 @@ body {
     flex-direction: column;
     align-items: center;
     padding-top: 40px;
+    overflow-x: hidden; /* Prevent horizontal scroll during animations */
+    overflow-y: hidden; /* Prevent vertical scroll */
 }
 
 #flashcard-area{
@@ -25,6 +29,11 @@ body {
     height: 430px;
     display: flex;
     align-items: center;
+    pointer-events: none; /* Prevent capturing scroll events */
+}
+
+#flashcard-display-area * {
+    pointer-events: auto; /* Re-enable pointer events for children */
 }
 
 .flashcard-group {
@@ -247,5 +256,135 @@ body {
     font-weight: 500;
     line-height: 50px; /* 225% */
     letter-spacing: 1.25px;
-    border-radius: 20px;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+    #flashcard-display-area {
+        width: 90vw;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .flashcard {
+        width: calc(90vw - 40px);
+        height: calc(90vw - 40px);
+        max-width: 360px;
+        max-height: 360px;
+        font-size: clamp(12px, 3vw, 16px);
+    }
+
+    /* Adjust positioning for smaller screens */
+    .shown-flashcard {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .hidden-flashcard {
+        left: calc(50% + 30px);
+        transform: translateX(-50%);
+    }
+
+    /* Fix animations to work with new positioning */
+    .shown-flashcard.animate-flip {
+        animation: toFrontMobile 400ms ease-in-out;
+    }
+
+    .hidden-flashcard.animate-flip {
+        animation: toBackMobile 400ms ease-in-out;
+    }
+
+    #toggleButton {
+        right: -15px;
+        left: auto;
+    }
+
+    #index {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #action-buttons-area {
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .action-button {
+        width: 150px;
+    }
+}
+
+/* Mobile animations with centered positioning */
+@keyframes toFrontMobile {
+    0% {
+        top: 0px;
+        left: calc(50% + 30px);
+        transform: translateX(-50%);
+        z-index: 1;
+    }
+    60% {
+        rotate: 5deg;
+    }
+    90% {
+        z-index: 1;
+    }
+    100% {
+        z-index: 2;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        rotate: 0deg;
+    }
+}
+
+@keyframes toBackMobile {
+    0% {
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+    }
+    60% {
+        top: 0px;
+        left: calc(50% + 30px);
+        transform: translateX(-50%);
+        z-index: 2;
+        rotate: -10deg;
+    }
+    90% {
+        z-index: 2;
+    }
+    100% {
+        rotate: 0deg;
+        z-index: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding-top: 20px;
+    }
+
+    .flashcard {
+        font-size: 12px;
+        line-height: 18px;
+        padding: 15px;
+    }
+
+    #action-buttons-area {
+        gap: 15px;
+    }
+
+    .action-button {
+        width: 140px;
+        height: 45px;
+        font-size: 12px;
+        line-height: 45px;
+    }
+
+    .movement-button {
+        width: 50px;
+        height: 45px;
+    }
 }

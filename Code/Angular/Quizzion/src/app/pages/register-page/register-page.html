@@ -1,0 +1,25 @@
+<div class="body">
+    <p> Quizzion </p>
+    <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+        <mat-form-field appearance="fill">
+            <mat-label> Nom d'utilisateur </mat-label>
+            <input matInput type="text" required [(ngModel)]="username" name="username" #usernameInput="ngModel">
+            <mat-error *ngIf="usernameInput.invalid && usernameInput.touched"> Le nom d'utilisateur est requis </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+            <mat-label> Adresse e-mail </mat-label>
+            <input matInput type="email" required [(ngModel)]="email" name="email" #emailInput="ngModel">
+            <mat-error *ngIf="emailInput.invalid && emailInput.touched"> Une adresse e-mail valide est requise </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill">
+            <mat-label> Mot de passe </mat-label>
+            <input matInput type="password" required [(ngModel)]="password" name="password" #passwordInput="ngModel">
+            <mat-error *ngIf="passwordInput.invalid && passwordInput.touched"> Le mot de passe est requis </mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="registerForm.invalid"> S'inscrire </button>
+    </form>
+    <p> Déjà un compte ? <a routerLink="/login-page"> Connectez-vous ici </a> </p>
+</div>

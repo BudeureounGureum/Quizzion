@@ -14,7 +14,10 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    gap: 1000px;
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 20px;
+    box-sizing: border-box;
 }
 
 h1 {
@@ -22,26 +25,66 @@ h1 {
     width: fit-content;
     height: fit-content;
     color: #4A0662;
-    font-size: 30px;
+    font-size: clamp(20px, 5vw, 30px); /* Responsive font size */
     font-weight: 600;
     line-height: 100%; /* 60px */
+    cursor: pointer;
+    white-space: nowrap; /* Prevent text wrapping */
 }
 
 #LoginButton {
     background: #4A148C !important;
     width: fit-content;
+    min-width: 120px; /* Ensure minimum width */
     height: fit-content;
+    min-height: 60px;
+    padding: 8px 16px;
 
     color: #FFFFFF;
     text-align: center;
-    font-size: 10px;
+    font-size: clamp(9px, 2vw, 10px); /* Responsive font size */
     font-style: normal;
     font-weight: 500;
-    line-height: 60px; /* 225% */
+    line-height: normal;
     letter-spacing: 1.25px;
+    white-space: nowrap; /* Prevent text wrapping */
 }
 
 #seperator {
     width: 100%;
     border-bottom: 2px solid #E0E0E0;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+    #content {
+        padding: 0 15px;
+    }
+
+    h1 {
+        font-size: clamp(18px, 4vw, 24px);
+    }
+
+    #LoginButton {
+        min-width: 100px;
+        padding: 6px 12px;
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 480px) {
+    #content {
+        padding: 0 10px;
+    }
+
+    h1 {
+        font-size: 18px;
+    }
+
+    #LoginButton {
+        min-width: 90px;
+        padding: 5px 10px;
+        font-size: 8px;
+        letter-spacing: 0.8px;
+    }
 }

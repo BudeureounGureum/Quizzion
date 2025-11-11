@@ -19,7 +19,7 @@ interface question{
   host: {
     '(document:keydown.ArrowLeft)': 'previousCard()',
     '(document:keydown.ArrowRight)': 'nextCard()',
-    '(document:keydown.space)': 'toggleDisplayedText()'
+    '(document:keydown.space)': 'onSpaceKey($event)'
   }
 })
 export class FlashcardGamePage {
@@ -92,6 +92,11 @@ export class FlashcardGamePage {
   readonly questionCardText = computed(() => this.cards[this.index() - 1].wording);
 
   readonly answerCardText = computed(() => this.cards[this.index() - 1].answer);
+
+  onSpaceKey(event: Event): void {
+    event.preventDefault();
+    this.toggleDisplayedText();
+  }
 
   toggleDisplayedText(): void{
     // Don't toggle if animations are in progress
