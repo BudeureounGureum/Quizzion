@@ -1,0 +1,55 @@
+.body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 15px;
+    gap: 15px;
+    color: #4A0662;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#title {
+    font-size: clamp(24px, 5vw, 36px);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-items: center;
+    margin-top: -15px;
+    margin-bottom: 15px;
+    gap: 15px;
+    max-width: 400px;
+}
+
+mat-form-field {
+    width: clamp(200px, 40vw, 400px);
+}
+
+mat-label {
+    font-size: clamp(8px, 2vw, 18px);
+}
+
+a {
+    color: #4A0662;
+}
+
+#submitFormButton{
+    background: #4A148C !important;
+    width: 120px;
+    height: 50px;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 50px; /* 225% */
+    letter-spacing: 1.25px;
+}
+
+#submitFormButton:disabled{
+    background: #4d4457 !important;
+    color: #cbc8c8 !important;
+    opacity: 0.6;
+}

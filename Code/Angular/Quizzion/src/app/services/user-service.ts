@@ -22,4 +22,14 @@ export class UserService {
       map( (userData: any) => {return this.user()})
     );
   }
+
+  postUser(user: IUser) : Observable<IUser | null> {
+    return this.http.post<IUser>(this.BackEndURL + '/api/user/', user).pipe(
+      tap( (userData: IUser) => {
+        const newUser: User = User.fromJson(userData);
+        this.user.set(newUser);
+      }),
+      map( (userData: any) => {return userData})
+    );
+  }
 }

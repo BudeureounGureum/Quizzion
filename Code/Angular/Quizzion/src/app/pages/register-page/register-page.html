@@ -1,25 +1,62 @@
+<nav>
+    <app-navigation-banner></app-navigation-banner>
+</nav>
+
 <div class="body">
-    <p> Quizzion </p>
-    <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
-        <mat-form-field appearance="fill">
-            <mat-label> Nom d'utilisateur </mat-label>
-            <input matInput type="text" required [(ngModel)]="username" name="username" #usernameInput="ngModel">
-            <mat-error *ngIf="usernameInput.invalid && usernameInput.touched"> Le nom d'utilisateur est requis </mat-error>
-        </mat-form-field>
+    <p id="title"> Inscription </p>
+    <form [formGroup]="formGroup" (ngSubmit)="handleSubmit()">
+        <div>
+            <mat-form-field appearance="fill">
+                <mat-label> Nom d'utilisateur </mat-label>
+                <input matInput type="text" name="username" formControlName="username" (blur)="usernameErrorUpdate()" required>
+                <mat-icon matSuffix>person</mat-icon>
+                @if (formGroup.get('username')?.invalid) {
+                    <mat-error>{{usernameErrorMessage()}}</mat-error>
+                }
+            </mat-form-field>
+        </div>
 
-        <mat-form-field appearance="fill">
-            <mat-label> Adresse e-mail </mat-label>
-            <input matInput type="email" required [(ngModel)]="email" name="email" #emailInput="ngModel">
-            <mat-error *ngIf="emailInput.invalid && emailInput.touched"> Une adresse e-mail valide est requise </mat-error>
-        </mat-form-field>
+        <div>
+            <mat-form-field>
+                <mat-label>Email</mat-label>
+                <input matInput placeholder="name@email.com" type="email" name="email" formControlName="email" (blur)="emailErrorUpdate()" required>
+                <mat-icon matSuffix>email</mat-icon>
+                @if (formGroup.get('email')?.invalid) {
+                    <mat-error>{{emailErrorMessage()}}</mat-error>
+                }
+            </mat-form-field>
+        </div>
 
-        <mat-form-field appearance="fill">
-            <mat-label> Mot de passe </mat-label>
-            <input matInput type="password" required [(ngModel)]="password" name="password" #passwordInput="ngModel">
-            <mat-error *ngIf="passwordInput.invalid && passwordInput.touched"> Le mot de passe est requis </mat-error>
-        </mat-form-field>
+        <div>
+            <mat-form-field>
+                <mat-label>Mot de passe</mat-label>
+                <input matInput [type]="hidePassword() ? 'password' : 'text'" name="password" formControlName="password" (blur)="passwordErrorUpdate()" required>
+                <button matIconButton matSuffix (click)="togglePassword($event)" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword()">
+                <mat-icon>{{hidePassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
+                </button>
+                @if (formGroup.get('password')?.invalid) {
+                    <mat-error>{{passwordErrorMessage()}}</mat-error>
+                }
+            </mat-form-field>
+        </div>
 
-        <button mat-raised-button color="primary" type="submit" [disabled]="registerForm.invalid"> S'inscrire </button>
+        <div>
+            <mat-form-field>
+                <mat-label>Confirmation</mat-label>
+                <input matInput [type]="hideConfirmPassword() ? 'password' : 'text'" name="password" formControlName="confirmPassword" (blur)="confirmPasswordErrorUpdate()" required>
+                <button matIconButton matSuffix (click)="toggleConfirmPassword($event)" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hideConfirmPassword()">
+                <mat-icon>{{hideConfirmPassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
+                </button>
+                @if (formGroup.get('confirmPassword')?.invalid) {
+                    <mat-error>{{confirmPasswordErrorMessage()}}</mat-error>
+                }
+            </mat-form-field>
+        </div>
+
+        <button mat-raised-button id="submitFormButton" type="submit" [disabled]="formGroup.invalid"> S'inscrire </button>
+        @if (submitErrorMessage()) {
+            <mat-error>{{submitErrorMessage()}}</mat-error>
+        }
     </form>
-    <p> Déjà un compte ? <a routerLink="/login-page"> Connectez-vous ici </a> </p>
+    <a href="login-page"> Déjà un compte ? Connectez-vous ici </a>
 </div>
