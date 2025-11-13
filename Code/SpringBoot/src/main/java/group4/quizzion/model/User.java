@@ -12,7 +12,7 @@ public class User extends BaseEntity {
     private String username;
     private String password;
     private String email;
-    private Integer revisionStreak;
+    private Integer revisionStreak = 0;
 
     @OneToMany(mappedBy = "creator")
     private Set<QuestionSet> createdQuestionSet = new HashSet<>();
@@ -32,7 +32,7 @@ public class User extends BaseEntity {
         this.username = username;
         this.password = password;
         this.email = email;
-        this.revisionStreak = revisionStreak;
+        this.revisionStreak = revisionStreak != null ? revisionStreak : 0;
     }
 
     public String getUsername() {

@@ -1,6 +1,7 @@
 package group4.quizzion.controller;
 
-import group4.quizzion.model.QuestionSet;
+import group4.quizzion.dto.QuestionSetDTO;
+import group4.quizzion.dto.UserDTO;
 import group4.quizzion.model.User;
 import group4.quizzion.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -8,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/user")
@@ -21,24 +21,23 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> users = userService.findAllUsers();
-        return new ResponseEntity<>(users, HttpStatus.OK);
+    public ResponseEntity<List<UserDTO>> getAllUsers() {
+        return ResponseEntity.ok(userService.findAllUsers());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
-        return new ResponseEntity<User>(userService.getUserById(id), HttpStatus.OK);
+    public ResponseEntity<UserDTO> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(new UserDTO(userService.getFullUserById(id)));
     }
 
     @PostMapping("/add")
-    public ResponseEntity<User> addUser(@RequestBody User user) {
-        return new ResponseEntity<>(userService.updateUser(user), HttpStatus.CREATED);
+    public ResponseEntity<UserDTO> addUser(@RequestBody User user) {
+        return new ResponseEntity<>(userService.saveUser(user), HttpStatus.CREATED);
     }
 
     @PutMapping("/update")
-    public ResponseEntity<User> updateUser(@RequestBody User user) {
-        return new ResponseEntity<>(userService.updateUser(user), HttpStatus.OK);
+    public ResponseEntity<UserDTO> updateUser(@RequestBody UserDTO user) {
+        return ResponseEntity.ok(userService.updateUser(user));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -49,13 +48,27 @@ public class UserController {
     }
 
     @GetMapping("/{id}/createdSets")
-    public ResponseEntity<Set<QuestionSet>> getUserCreatedSetsById(@PathVariable Long id) {
-        return new ResponseEntity<>(userService.getCreatedQuestionSetsById(id), HttpStatus.OK);
+    public ResponseEntity<List<QuestionSetDTO>> getUserCreatedSetsById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getCreatedQuestionSetsById(id));
     }
 
     @GetMapping("/{id}/savedSets")
-    public ResponseEntity<Set<QuestionSet>> getUserSavedSetsById(@PathVariable Long id) {
-        return new ResponseEntity<>(userService.getSavedQuestionSetsById(id), HttpStatus.OK);
+    public ResponseEntity<List<QuestionSetDTO>> getUserSavedSetsById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getSavedQuestionSetsById(id));
     }
 
+    @PatchMapping("{userId}/addSavedSet/{setId}")
+    public ResponseEntity<QuestionSetDTO> addSavedSetToUserByIds(@PathVariable Long userId, @PathVariable Long setId) {
+        return ResponseEntity.ok(userService.addSavedSetToUserByIds(userId, setId));
+    }
+
+    @PatchMapping("{userId}/removeSavedSet/{setId}")
+    public ResponseEntity<QuestionSetDTO> removeSavedSetToUserByIds(@PathVariable Long userId, @PathVariable Long setId) {
+        return ResponseEntity.ok(userService.removeSavedSetFromUserByIds(userId, setId));
+    }
+
+    @GetMapping("/search={username}")
+    public ResponseEntity<List<UserDTO>> searchUserByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(userService.searchUserByUsername(username));
+    }
 }
