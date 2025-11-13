@@ -12,7 +12,7 @@ public class Tag extends BaseEntity {
     private String name;
 
     @ManyToMany(mappedBy = "tags")
-    private Set<QuestionSet> tagedQuestionSets = new HashSet<>();
+    private Set<QuestionSet> taggedQuestionSets = new HashSet<>();
 
     public Tag() {}
 
@@ -28,16 +28,16 @@ public class Tag extends BaseEntity {
         this.name = name;
     }
 
-    public Set<QuestionSet> getTagedQuestionSets() {
-        return tagedQuestionSets;
+    public Set<QuestionSet> getTaggedQuestionSets() {
+        return taggedQuestionSets;
     }
 
-    public void addTagedQuestionSet(QuestionSet questionSet) {
-        tagedQuestionSets.add(questionSet);
+    public void addTaggedQuestionSet(QuestionSet questionSet) {
+        taggedQuestionSets.add(questionSet);
     }
 
-    public void removeTagedQuestionSet(QuestionSet questionSet) {
-        tagedQuestionSets.remove(questionSet);
+    public void removeTaggedQuestionSet(QuestionSet questionSet) {
+        taggedQuestionSets.remove(questionSet);
     }
 
     @Override
@@ -46,6 +46,5 @@ public class Tag extends BaseEntity {
                 "id = " + id +
                 ", name = '" + name + "'" +
                 "}";
-
     }
 }
