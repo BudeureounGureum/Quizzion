@@ -1,5 +1,6 @@
 package group4.quizzion.model;
 
+import group4.quizzion.dto.QuestionSetDTO;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
@@ -10,7 +11,8 @@ public class QuestionSet extends BaseEntity {
 
     private String title;
     private String lesson;
-    private Boolean public_;
+    private Boolean isPublic = false;
+    private Long views = 0L;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -32,11 +34,19 @@ public class QuestionSet extends BaseEntity {
 
     public QuestionSet() {}
 
-    public QuestionSet(String title, String lesson, Boolean public_, User creator) {
+    public QuestionSet(String title, String lesson, Boolean isPublic, User creator) {
         this.title = title;
         this.lesson = lesson;
-        this.public_ = public_;
+        this.isPublic = isPublic;
         this.creator = creator;
+    }
+
+    public QuestionSet(QuestionSetDTO questionSetDTO) {
+        this.id = questionSetDTO.getId();
+        this.title = questionSetDTO.getTitle();
+        this.lesson = questionSetDTO.getLesson();
+        this.isPublic = questionSetDTO.isPublic();
+        this.views = questionSetDTO.getViews() != null ? questionSetDTO.getViews() : 0L;
     }
 
     public String getTitle() {
@@ -56,11 +66,23 @@ public class QuestionSet extends BaseEntity {
     }
 
     public Boolean isPublic() {
-        return public_;
+        return isPublic;
     }
 
     public void setPublic(boolean public_) {
-        this.public_ = public_;
+        this.isPublic = public_;
+    }
+
+    public Long getViews() {
+        return views;
+    }
+
+    public void setViews(Long nombreDeVues) {
+        this.views = nombreDeVues;
+    }
+
+    public void incrementNombreDeVues() {
+        this.views++;
     }
 
     public User getCreator() {

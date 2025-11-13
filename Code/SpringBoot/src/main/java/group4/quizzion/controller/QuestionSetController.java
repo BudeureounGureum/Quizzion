@@ -1,5 +1,6 @@
 package group4.quizzion.controller;
 
+import group4.quizzion.dto.QuestionSetDTO;
 import group4.quizzion.model.Question;
 import group4.quizzion.model.QuestionSet;
 import group4.quizzion.model.Tag;
@@ -33,17 +34,17 @@ public class QuestionSetController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<QuestionSet> getQuestionSetById(@PathVariable Long id) {
-        return ResponseEntity.ok(questionSetService.findQuestionSetById(id));
+    public ResponseEntity<QuestionSetDTO> getQuestionSetById(@PathVariable Long id) {
+        return ResponseEntity.ok(questionSetService.findQuestionSetDTOById(id));
     }
 
     @PostMapping("/add")
-    public ResponseEntity<QuestionSet> createQuestionSet(@RequestBody QuestionSet questionSet) {
-        return new ResponseEntity<>(questionSetService.updateQuestionSet(questionSet), HttpStatus.CREATED);
+    public ResponseEntity<QuestionSetDTO> createQuestionSet(@RequestBody QuestionSetDTO questionSet) {
+        return new ResponseEntity<>(questionSetService.addQuestionSet(questionSet), HttpStatus.CREATED);
     }
 
     @PutMapping("/update")
-    public ResponseEntity<QuestionSet> updateQuestionSet(@RequestBody QuestionSet questionSet) {
+    public ResponseEntity<QuestionSetDTO> updateQuestionSet(@RequestBody QuestionSetDTO questionSet) {
         return ResponseEntity.ok(questionSetService.updateQuestionSet(questionSet));
     }
 
@@ -62,14 +63,18 @@ public class QuestionSetController {
     public ResponseEntity<Set<Question>> getQuestionsOfSetById(@PathVariable Long id) {
         return ResponseEntity.ok(questionSetService.findQuestionSetById(id).getQuestions());
     }
-
-    @PutMapping("/{id}/addquestion")
-    public ResponseEntity<Question> addQuestionToSet(@PathVariable Long id, @RequestBody Question question) {
-        questionSetService.addQuestionInQuestionSet(id, question);
-        return ResponseEntity.ok(question);
+    
+    @PatchMapping("/{id}/addOneView")
+    public ResponseEntity<QuestionSetDTO> addOneViewToSetById(@PathVariable Long id) {
+        return ResponseEntity.ok(questionSetService.addOneViewToQuestionSetById(id));
     }
 
-    @PutMapping("/{setId}/removequestion/{questionId}")
+    @PatchMapping("/{setId}/addquestion/{questionId}")
+    public ResponseEntity<Question> addQuestionToSet(@PathVariable Long setId, @PathVariable Long questionId) {
+        return ResponseEntity.ok(questionSetService.addQuestionInQuestionSet(setId, questionId));
+    }
+
+    @PatchMapping("/{setId}/removequestion/{questionId}")
     public ResponseEntity<?> removeQuestionFromSetByIds(@PathVariable Long setId, @PathVariable Long questionId) {
         questionSetService.removeQuestionInQuestionSetById(setId, questionId);
         return new ResponseEntity<>(HttpStatus.OK);
@@ -80,15 +85,24 @@ public class QuestionSetController {
         return ResponseEntity.ok(questionSetService.getQuestionSetTagsById(id));
     }
 
-    @PutMapping("/{id}/addtag")
-    public ResponseEntity<Tag> addTagToSet(@PathVariable Long id, @RequestBody Tag tag) {
-        questionSetService.addTagToQuestionSet(id, tag);
-        return ResponseEntity.ok(tag);
+    @PatchMapping("/{setId}/addtag/{tagId}")
+    public ResponseEntity<Tag> addTagToSet(@PathVariable Long setId, @PathVariable Long tagId) {
+        return ResponseEntity.ok(questionSetService.addTagToQuestionSet(setId, tagId));
     }
 
-    @PutMapping("/{setId}/removetag/{tagId}")
+    @PatchMapping("/{setId}/removetag/{tagId}")
     public ResponseEntity<?> removeTagFromSetById(@PathVariable Long setId, @PathVariable Long tagId) {
         questionSetService.removeTagFromQuestionSetById(setId, tagId);
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @GetMapping("/popular")
+    public ResponseEntity<List<QuestionSetDTO>> getTop5PopularQuestionSets() {
+        return ResponseEntity.ok(questionSetService.getTop5PopularQuestionSets());
+    }
+
+    @GetMapping("/search={title}")
+    public ResponseEntity<List<QuestionSetDTO>> searchPublicQuestionSetsByTitle(@PathVariable String title, @RequestBody List<Long> tagIds) {
+        return ResponseEntity.ok(questionSetService.searchPublicQuestionSetsByTitleAndTags(title, tagIds));
     }
 }
