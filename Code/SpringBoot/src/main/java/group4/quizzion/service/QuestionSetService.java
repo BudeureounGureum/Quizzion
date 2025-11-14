@@ -84,6 +84,7 @@ public class QuestionSetService {
         QuestionSet questionSet = findQuestionSetById(setId);
         Question question = questionService.findQuestionById(questionId);
         questionSet.addQuestion(question);
+        question.setQuestionSet(questionSet);
         questionSetRepo.save(questionSet);
         return question;
     }
@@ -93,6 +94,7 @@ public class QuestionSetService {
         for (Question question : questionSet.getQuestions()) {
             if (question.getId().equals(questionId)) {
                 questionSet.removeQuestion(question);
+                question.setQuestionSet(null);
                 questionSetRepo.save(questionSet);
                 break;
             }
