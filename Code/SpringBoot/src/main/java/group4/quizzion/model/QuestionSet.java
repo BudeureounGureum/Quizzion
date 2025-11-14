@@ -43,10 +43,10 @@ public class QuestionSet extends BaseEntity {
     }
 
     public QuestionSet(QuestionSetDTO questionSetDTO) {
-        this.id = questionSetDTO.getId();
+        if(questionSetDTO.getId() != null) this.id = questionSetDTO.getId();
         this.title = questionSetDTO.getTitle();
         this.lesson = questionSetDTO.getLesson();
-        this.isPublic = questionSetDTO.isPublic();
+        this.isPublic = questionSetDTO.getIsPublic();
         this.views = questionSetDTO.getViews() != null ? questionSetDTO.getViews() : 0L;
     }
 
@@ -66,12 +66,12 @@ public class QuestionSet extends BaseEntity {
         this.lesson = lesson;
     }
 
-    public Boolean isPublic() {
+    public Boolean getIsPublic() {
         return isPublic;
     }
 
-    public void setPublic(boolean public_) {
-        this.isPublic = public_;
+    public void setIsPublic(boolean isPublic) {
+        this.isPublic = isPublic;
     }
 
     public Long getViews() {

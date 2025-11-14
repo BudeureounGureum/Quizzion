@@ -56,7 +56,7 @@ public class QuestionSetService {
         QuestionSet oldSet = findQuestionSetById(questionSetDTO.getId());
         if(questionSetDTO.getTitle() != null) oldSet.setTitle(questionSetDTO.getTitle());
         if(questionSetDTO.getLesson() != null) oldSet.setLesson(questionSetDTO.getLesson());
-        if(questionSetDTO.isPublic() != null) oldSet.setPublic(questionSetDTO.isPublic());
+        if(questionSetDTO.getIsPublic() != null) oldSet.setIsPublic(questionSetDTO.getIsPublic());
         if(questionSetDTO.getViews() != null) oldSet.setViews(questionSetDTO.getViews());
         if(questionSetDTO.getIdCreator() != null){
             oldSet.setCreator(userService.getFullUserById(questionSetDTO.getIdCreator()));
@@ -120,6 +120,12 @@ public class QuestionSetService {
 
     public List<QuestionSetDTO> getTop5PopularQuestionSets() {
         return questionSetRepo.findTop5ByIsPublicTrueOrderByViewsDesc()
+                .stream().map(QuestionSetDTO::new).toList();
+    }
+
+
+    public List<QuestionSetDTO> searchPublicQuestionSetsByTitle(String title) {
+        return questionSetRepo.findByIsPublicTrueAndTitleContains(title)
                 .stream().map(QuestionSetDTO::new).toList();
     }
 

@@ -10,6 +10,7 @@ import java.util.List;
 public interface QuestionSetRepo extends JpaRepository<QuestionSet, Long> {
     List<QuestionSet> findByIsPublicTrue();
     List<QuestionSet> findTop5ByIsPublicTrueOrderByViewsDesc();
+    List<QuestionSet> findByIsPublicTrueAndTitleContains(String title);
     @Query("""
             SELECT qs FROM QuestionSet qs
             LEFT JOIN qs.tags t
