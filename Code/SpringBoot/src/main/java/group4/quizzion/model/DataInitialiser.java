@@ -71,8 +71,8 @@ public class DataInitialiser {
             var questions2 = List.of(
                     new Question(QuestionType.TEXT, "Quelle est la planète la plus proche du Soleil ?", "Mercure", set2),
                     new Question(QuestionType.TEXT, "Quelle est la plus grosse planète du système solaire ?", "Jupiter", set2),
-                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Italie ?", "Rome", set2),
-                    new Question(QuestionType.TEXT, "Quelle est la capitale du Burkina Faso ?", "Ouagadougou", set2)
+                    new Question(QuestionType.TEXT, "Quelle est la seule planète du système solaire qui ne tourne pas sur elle-même dans le même sens que les autres ?", "Vénus", set2),
+                    new Question(QuestionType.TEXT, "Quelle planète du système solaire est connu pour ses satellites naturels Phobos et Déimos ?", "Mars", set2)
             );
             set2.getQuestions().addAll(questions2);
             set2 = questionSetRepository.save(set2);

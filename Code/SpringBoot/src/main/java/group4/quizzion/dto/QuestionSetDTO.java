@@ -28,7 +28,7 @@ public class QuestionSetDTO {
         this.id = questionSet.getId();
         this.title = questionSet.getTitle();
         this.lesson = questionSet.getLesson();
-        this.isPublic = questionSet.isPublic();
+        this.isPublic = questionSet.getIsPublic();
         this.idCreator = questionSet.getCreator().getId();
         this.views = questionSet.getViews();
         this.saves = (long) questionSet.getUsersSave().size();
@@ -58,12 +58,12 @@ public class QuestionSetDTO {
         this.lesson = lesson;
     }
 
-    public Boolean isPublic() {
+    public Boolean getIsPublic() {
         return isPublic;
     }
 
-    public void setPublic(boolean public_) {
-        this.isPublic = public_;
+    public void setIsPublic(Boolean isPublic) {
+        this.isPublic = isPublic;
     }
 
     public Long getIdCreator() {

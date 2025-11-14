@@ -102,6 +102,11 @@ public class QuestionSetController {
     }
 
     @GetMapping("/search={title}")
+    public ResponseEntity<List<QuestionSetDTO>> searchPublicQuestionSetsByTitle(@PathVariable String title) {
+        return ResponseEntity.ok(questionSetService.searchPublicQuestionSetsByTitle(title));
+    }
+
+    @GetMapping("/searchWithTags/search/{title}")
     public ResponseEntity<List<QuestionSetDTO>> searchPublicQuestionSetsByTitle(@PathVariable String title, @RequestBody List<Long> tagIds) {
         return ResponseEntity.ok(questionSetService.searchPublicQuestionSetsByTitleAndTags(title, tagIds));
     }
