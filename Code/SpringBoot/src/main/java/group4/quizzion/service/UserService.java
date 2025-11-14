@@ -76,4 +76,22 @@ public class UserService {
         return userRepo.findByUsernameContains(username)
                 .stream().map(UserDTO::new).toList();
     }
+
+    public User findByUsername(String identity) {
+        return userRepo.findByUsername(identity)
+                .orElseThrow(() -> new UserNotFoundException("User with username '" + identity + "' not found"));
+    }
+
+    public boolean existsByUsername(String username) {
+        return userRepo.findByUsername(username).isPresent();
+    }
+
+    public User findByEmail(String identity) {
+        return userRepo.findByEmail(identity)
+                .orElseThrow(() -> new UserNotFoundException("User with email '" + identity + "' not found"));
+    }
+
+    public boolean existsByEmail(String email) {
+        return userRepo.findByEmail(email).isPresent();
+    }
 }
