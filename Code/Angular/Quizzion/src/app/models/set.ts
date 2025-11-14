@@ -7,7 +7,7 @@ import { ISet } from '../interfaces/set-interface';
 export class Set {
   private readonly id_: number;
   private title_: string;
-  private lessonPath_: string;
+  private lesson_: string;
   private isPublic_: boolean;
   private readonly idCreator_: number;
   private views_: number;
@@ -18,7 +18,7 @@ export class Set {
   constructor(setData: ISet) {
     this.id_ = setData.id? setData.id : -1;
     this.title_ = setData.title;
-    this.lessonPath_ = setData.lessonPath? setData.lessonPath : '';
+    this.lesson_ = setData.lesson? setData.lesson : '';
     this.isPublic_ = setData.isPublic;
     this.idCreator_ = setData.idCreator;
     this.views_ = setData.views? setData.views : 0;
@@ -33,8 +33,8 @@ export class Set {
     return this.title_;
   }
 
-  public get lessonPath(): string {
-    return this.lessonPath_;
+  public get lesson(): string {
+    return this.lesson_;
   }
 
   public get isPublic(): boolean {
@@ -73,9 +73,7 @@ export class Set {
     
     return setService.getQuestions(this.id_).pipe(
       tap((data: any[]) => {
-        console.log(`Loading questions for set ${this.id_}, received:`, data);
         this.questions.set(data.map((question: any) => Question.fromJson(question)));
-        console.log(`Questions array now has ${this.questions().length} items`);
       })
     );
   }
@@ -87,7 +85,7 @@ export class Set {
     return {
       id: this.id_,
       title: this.title_,
-      lessonPath: this.lessonPath_,
+      lesson: this.lesson_,
       isPublic: this.isPublic_,
       idCreator: this.idCreator_,
       views: this.views_,
@@ -105,7 +103,7 @@ export class Set {
       {
       id: setData.id,
       title: setData.title,
-      lessonPath: setData.lessonPath,
+      lesson: setData.lesson || setData.lesson,
       isPublic: setData.isPublic,
       idCreator: setData.idCreator,
       views: setData.views,

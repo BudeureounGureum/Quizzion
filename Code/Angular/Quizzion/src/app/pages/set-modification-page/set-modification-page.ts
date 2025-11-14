@@ -129,7 +129,6 @@ export class SetModificationPage implements OnInit {
   ngOnInit() {
     this.subs.push(this.tagService.getAvailableTags().subscribe({
       next: (tags: Tag[]) => {this.availableTags = tags;},
-      error: (err) => {console.error('Erreur lors du chargement des tags disponibles:', err);}
     }));
 
     // Check if we're editing an existing set
@@ -146,8 +145,8 @@ export class SetModificationPage implements OnInit {
         public: currentSet.isPublic
       });
       
-      if (currentSet.lessonPath) {
-        this.pdfPath.set(currentSet.lessonPath);
+      if (currentSet.lesson) {
+        this.pdfPath.set(currentSet.lesson);
       }
       
       const questionsWithDefaults: QuestionDisplay[] = currentSet.questions().map(q => ({
@@ -275,7 +274,6 @@ export class SetModificationPage implements OnInit {
       });
     } else {
       const tempId = this.newQuestionIdCounter--;
-      console.log('Adding new question with temp ID:', tempId);
       const questionData: QuestionDisplay = {
         id: tempId,
         questionType: questionType,
@@ -287,8 +285,6 @@ export class SetModificationPage implements OnInit {
       
       this.questions.update(questions => {
         const newQuestions = [...questions, questionData];
-        console.log('Questions array after adding:', newQuestions);
-        console.log('Question IDs:', newQuestions.map(q => q.id));
         this.newQuestionsIndices.update(indices => [...indices, newQuestions.length - 1]);
         return newQuestions;
       });
@@ -308,7 +304,6 @@ export class SetModificationPage implements OnInit {
       
       this.questionDialogForm.patchValue({ imagePath: file.name });
       
-      console.warn(`Veuillez vous assurer que "${file.name}" se situe dans le dossier "public/" pour qu'il soit accessible.`);
     }
   }
 
@@ -360,7 +355,6 @@ export class SetModificationPage implements OnInit {
     if (input.files && input.files.length > 0) {
       const file = input.files[0];
       this.pdfPath.set(file.name);
-      console.warn(`Veuillez vous assurer que "${file.name}" se situe dans le dossier "public/" pour qu'il soit accessible.`);
     }
   }
 
@@ -407,7 +401,7 @@ export class SetModificationPage implements OnInit {
       const setData: ISet = {
         title: this.formGroup.get('title')?.value || '',
         isPublic: this.formGroup.get('public')?.value || false,
-        lessonPath: this.pdfPath(),
+        lesson: this.pdfPath(),
         idCreator: this.userService.loggedInUser()?.id || 0,
       };
 
@@ -439,7 +433,6 @@ export class SetModificationPage implements OnInit {
       this.router.navigate(['/home-page']);
       
     } catch (error) {
-      console.error('Erreur lors de création du set:', error);
     }
   }
 
@@ -458,29 +451,22 @@ export class SetModificationPage implements OnInit {
       );
       await Promise.all(deletePromises);
 
-      console.log('All questions before filtering:', this.questions());
-      console.log('All question IDs:', this.questions().map(q => q.id));
       const newQuestions = this.questions().filter(q => q.id && q.id < 0);
-      console.log('New questions to create (filtered by id < 0):', newQuestions.length, newQuestions);
       const createPromises = newQuestions.map(question => {
         const questionData: IQuestion = {
           questionType: this.questionTypeToString(question.questionType),
           wording: question.wording,
           answer: question.answer
         };
-        console.log('Creating question:', questionData);
         return firstValueFrom(this.questionService.postQuestion(questionData));
       });
       const createdQuestions = await Promise.all(createPromises) as Question[];
-      console.log('Created questions:', createdQuestions);
       
       const questionAdditionPromises = createdQuestions.map(q => q.id).map(id => {
-        console.log('Adding question to set:', id);
         return firstValueFrom(this.setService.addQuestion(id));
       }
       );
       await Promise.all(questionAdditionPromises);
-      console.log('All new questions added to set');
 
       // Update modified questions
       const modifiedQuestions = this.questions().filter(q => 
@@ -518,25 +504,20 @@ export class SetModificationPage implements OnInit {
         id: currentSet.id,
         title: this.formGroup.get('title')?.value || '',
         isPublic: this.formGroup.get('public')?.value || false,
-        lessonPath: this.pdfPath(),
+        lesson: this.pdfPath(),
         idCreator: currentSet.idCreator
       };
 
       // Update the set metadata
-      console.log('Updating set with data:', setUpdateData);
       await firstValueFrom(this.setService.updateSet(setUpdateData));
       
       // Get the updated set from the service (which was updated by updateSet)
       const updatedSet = this.setService.currentSet();
-      console.log('Current set after update:', updatedSet);
       
       if (updatedSet) {
         // Force reload questions and tags from backend to ensure we have latest data
-        console.log('Force loading questions and tags from backend...');
         await firstValueFrom(updatedSet.loadQuestions(this.setService));
         await firstValueFrom(updatedSet.loadTags(this.setService));
-        console.log('Questions loaded:', updatedSet.questions().length);
-        console.log('Tags loaded:', updatedSet.tags().length);
         
         // Update sessionStorage with the complete set
         this.setService.setCurrentSet(updatedSet);
@@ -549,7 +530,6 @@ export class SetModificationPage implements OnInit {
       this.router.navigate(['/set-page']);
       
     } catch (error) {
-      console.error('Erreur durant la modification du set:', error);
     }
   }
 
@@ -572,7 +552,7 @@ export class SetModificationPage implements OnInit {
           title: this.originalSetData.title,
           public: this.originalSetData.isPublic
         });
-        this.pdfPath.set(this.originalSetData.lessonPath);
+        this.pdfPath.set(this.originalSetData.lesson);
         
         const questionsWithDefaults: QuestionDisplay[] = this.originalSetData.questions().map(q => ({
           id: q.id,
@@ -630,7 +610,6 @@ export class SetModificationPage implements OnInit {
       this.router.navigate(['/home-page']);
       
     } catch (error) {
-      console.error('Erreur lors de la suppression du set:', error);
     }
   }
 

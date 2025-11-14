@@ -106,7 +106,6 @@ export class HomePage implements OnInit, OnDestroy {
         this.savedSetsLoading.set(false);
       },
       error: (err) => {
-        console.error('Erreur lors du chargement des sets enregistrés:', err);
         this.savedSetsLoading.set(false);
         this.savedSets.set([]);
       }
@@ -148,7 +147,6 @@ export class HomePage implements OnInit, OnDestroy {
         this.popularSetsLoading.set(false);
       },
       error: (err) => {
-        console.error('Erreur lors du chargement des sets populaires:', err);
         this.popularSetsLoading.set(false);
         this.popularSets.set([]);
       }
@@ -170,7 +168,6 @@ export class HomePage implements OnInit, OnDestroy {
         this.createdSetsLoading.set(false);
       },
       error: (err) => {
-        console.error('Erreur lors du chargement des sets créés:', err);
         this.createdSetsLoading.set(false);
         this.createdSets.set([]);
       }

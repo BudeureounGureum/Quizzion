@@ -138,7 +138,7 @@ public class DataInitialiser {
             set5.addTag(tags.get(12));
             set5.getUsersSave().addAll(users);
             var questions7 = List.of(
-                    new Question(QuestionType.TEXT, "Quelle est la capitale de la France ?", "Paris", set7),
+                    new Question(QuestionType.IMAGE, "Quelle est la capitale de la France ?", "Paris", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de l'Italie ?", "Rome", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de l'Australie ?", "Canberra", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale du Japon ?", "Tokyo", set7),

@@ -9,7 +9,6 @@ export const isUserIdentifiedGuard: CanActivateFn = (route, state) => {
   const currentUser = userService.loggedInUser();
 
   if (!currentUser) {
-    console.warn("Accès illicite. Veuillez vous connecter.");
     router.navigate(['landing-page']);
     return false;
   }

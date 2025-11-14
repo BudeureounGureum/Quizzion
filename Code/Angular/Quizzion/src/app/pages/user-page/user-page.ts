@@ -66,13 +66,11 @@ export class UserPage implements OnInit, OnDestroy {
               this.isLoading.set(false);
             },
             error: (err: Error) => {
-              console.error('Error loading user sets:', err);
               this.isLoading.set(false);
             }
           });
         },
         error: (err: Error) => {
-          console.error('Error loading user:', err);
           this.router.navigate(['/home-page']);
         }
       });

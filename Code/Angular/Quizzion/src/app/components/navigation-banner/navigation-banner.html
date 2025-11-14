@@ -16,17 +16,6 @@
                 (blur)="onSearchBlur($event)"
                 (keyup.enter)="onSearchSubmit()">
             </mat-form-field>
-            @if (showTags()) {
-              <div class="tags-container" [class.slide-out]="tagsAnimating()" (mousedown)="$event.preventDefault()">
-                @for (tag of availableTags(); track tag.id) {
-                  <mat-chip-option
-                    [selected]="isTagSelected(tag.id)"
-                    (click)="toggleTag(tag.id, $event)">
-                    {{ tag.name }}
-                  </mat-chip-option>
-                }
-              </div>
-            }
           </div>
 
           <div class="user-info">

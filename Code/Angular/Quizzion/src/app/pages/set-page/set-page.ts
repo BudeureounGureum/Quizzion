@@ -54,9 +54,6 @@ export class SetPage implements OnInit, OnDestroy {
     );
 
     const currentSet = this.setService.currentSet();
-    console.log('Current set:', currentSet);
-    console.log('Questions count:', currentSet?.questions().length);
-    console.log('Tags count:', currentSet?.tags().length);
 
     if (currentSet) {
       // Update views and saves from current set
@@ -72,10 +69,8 @@ export class SetPage implements OnInit, OnDestroy {
         this.subs.push(
           currentSet.loadQuestions(this.setService).subscribe({
             next: () => {
-              console.log('Questions loaded:', currentSet.questions().length);
               this.flippedCards.set(Array(currentSet.questions().length).fill(false));
             },
-            error: (err: Error) => console.error('Error loading questions:', err)
           })
         );
       } else {
@@ -87,10 +82,8 @@ export class SetPage implements OnInit, OnDestroy {
         this.subs.push(
           currentSet.loadTags(this.setService).subscribe({
             next: () => {
-              console.log('Tags loaded:', currentSet.tags().length);
               this.loadTags();
             },
-            error: (err: Error) => console.error('Error loading tags:', err)
           })
         );
       }
@@ -128,7 +121,6 @@ export class SetPage implements OnInit, OnDestroy {
           this.wasSaved = isSaved;
         },
         error: (err) => {
-          console.error("Erreur lors de la verification de l'enregistrement:", err);
           this.isSaved.set(false);
           this.wasSaved = false;
         }
@@ -145,7 +137,7 @@ export class SetPage implements OnInit, OnDestroy {
   }
 
   get hasPdf(): boolean {
-    return !!(this.loadedSet.lessonPath && this.loadedSet.lessonPath.trim() !== '');
+    return !!(this.loadedSet.lesson && this.loadedSet.lesson.trim() !== '');
   }
 
   get hasEnoughQuestionsForMemory(): boolean {
@@ -154,7 +146,7 @@ export class SetPage implements OnInit, OnDestroy {
 
   openPdf(): void {
     if (this.hasPdf) {
-      const pdfUrl = this.imageService.getImageUrl(this.loadedSet.lessonPath);
+      const pdfUrl = this.imageService.getImageUrl(this.loadedSet.lesson);
       window.open(pdfUrl, '_blank');
     }
   }
@@ -215,19 +207,16 @@ export class SetPage implements OnInit, OnDestroy {
   onLeave(): void {
     this.subs.push(this.setService.addView().subscribe({
         error: (err) => {
-          console.error("Erreur lors de l'ajout d'une vue':", err);
         }}));
     let changeSave: Subscription | null = null;
     if(this.wasSaved && !this.isSaved()) {
       changeSave = this.userService.removeSet(this.loadedSet.id).subscribe({
         error: (err) => {
-          console.error("Erreur lors de la suppression du set enregistré:", err);
         }
       });
     } else if(!this.wasSaved && this.isSaved()) {
       changeSave = this.userService.saveSet(this.loadedSet.id).subscribe({
         error: (err) => {
-          console.error("Erreur lors de l'enregistrement du set:", err);
         }
       });
     }
@@ -242,7 +231,6 @@ export class SetPage implements OnInit, OnDestroy {
           this.creatorName.set(user?.username() || 'Unknown');
         },
         error: (err) => {
-          console.error('Erreur lors du chargement du créateur:', err);
           this.creatorName.set('Unknown');
         }
       })
@@ -257,7 +245,6 @@ export class SetPage implements OnInit, OnDestroy {
   modifySet(): void {
     // Check if user is the creator before allowing modification
     if (!this.isUserCreator) {
-      console.error('Unauthorized: Only the creator can modify this set');
       return;
     }
     this.onLeave();
@@ -267,28 +254,20 @@ export class SetPage implements OnInit, OnDestroy {
   saveSet(): void {
     if (this.isSaving()) return;
 
-    console.log('Save button clicked. Current state:', this.isSaved());
-    console.log('Was saved:', this.wasSaved);
     this.isSaving.set(true);
     const newSavedState = !this.isSaved();
-    console.log('New state will be:', newSavedState);
-    console.log('Set ID:', this.loadedSet.id);
     
     setTimeout(() => {
       const apiCall = newSavedState 
         ? this.userService.saveSet(this.loadedSet.id)
         : this.userService.removeSet(this.loadedSet.id);
       
-      console.log('Making API call:', newSavedState ? 'saveSet' : 'removeSet');
       
       this.subs.push(
         apiCall.subscribe({
           next: () => {
-            console.log('Save/unsave successful, new state:', newSavedState);
             this.isSaved.set(newSavedState);
             this.wasSaved = newSavedState;
-            console.log('Updated isSaved signal to:', this.isSaved());
-            console.log('Updated wasSaved to:', this.wasSaved);
             
             if (newSavedState) {
               this.saves.update(s => s + 1);
@@ -299,17 +278,13 @@ export class SetPage implements OnInit, OnDestroy {
             // Refresh saved sets cache to update home page
             this.subs.push(
               this.userService.refreshSavedSets().subscribe({
-                next: () => console.log('Saved sets cache refreshed'),
-                error: (err) => console.error('Error refreshing saved sets:', err)
               })
             );
           },
           error: (err) => {
-            console.error('Error saving/removing set:', err);
             this.isSaving.set(false);
           },
           complete: () => {
-            console.log('API call completed');
             setTimeout(() => {
               this.isSaving.set(false);
             }, 500);

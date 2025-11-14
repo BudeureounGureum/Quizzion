@@ -22,7 +22,6 @@ export class SetService {
         const setData = JSON.parse(stored);
         return Set.fromJson(setData);
       } catch {
-        console.warn('Failed to parse currentSet from sessionStorage');
         return null;
       }
     }
@@ -89,7 +88,6 @@ export class SetService {
   }
 
   addQuestion(questionID: number): Observable<ISet | null> {
-    console.log('Adding question with ID:', questionID, 'to set ID:', this.currentSet()?.id);
     return this.http.patch<ISet>(this.BackEndURL + this.currentSet()?.id + '/addquestion/' + questionID, {});
   }
 
@@ -111,8 +109,6 @@ export class SetService {
         try {
           return JSON.parse(response);
         } catch (error) {
-          console.error('Error parsing questions response:', error);
-          console.log('Raw response:', response);
           throw error;
         }
       })
@@ -142,7 +138,6 @@ export class SetService {
     if (set) {
       // Convert Set instance to ISet plain object for storage (includes tags and questions)
       const setData = set.toJson();
-      console.log('Storing currentSet to sessionStorage:', setData);
       sessionStorage.setItem('currentSet', JSON.stringify(setData));
     } else {
       sessionStorage.removeItem('currentSet');

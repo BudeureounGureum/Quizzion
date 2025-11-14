@@ -25,7 +25,6 @@ export class ImageService {
       };
       
       reader.onerror = (error) => {
-        console.error('Error reading file:', error);
         reject(error);
       };
       

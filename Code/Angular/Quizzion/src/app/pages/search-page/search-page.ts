@@ -53,7 +53,6 @@ export class SearchPage implements OnInit {
       next: (tags: Tag[]) => {
         this.availableTags.set(tags);
       },
-      error: (err: Error) => console.error('Error loading tags:', err)
     });
 
     this.route.queryParams.subscribe(params => {
@@ -110,12 +109,9 @@ export class SearchPage implements OnInit {
   }
 
   private searchSets(query: string): void {
-    console.log('Searching with query:', query);
     // TODO: Re-enable tag filtering when backend API is fixed
-    // console.log('Selected tags:', this.selectedTags());
     this.setService.searchSets(query /* , this.selectedTags() */).subscribe({
       next: (sets: ISet[] | null) => {
-        console.log('Search results:', sets);
         if (sets) {
           this.searchedSets.set(sets.map(s => Set.fromJson(s)));
         } else {
@@ -124,8 +120,6 @@ export class SearchPage implements OnInit {
         this.isLoading.set(false);
       },
       error: (err: any) => {
-        console.error('Error searching sets:', err);
-        console.error('Error details:', err.error);
         this.isLoading.set(false);
       }
     });
@@ -138,7 +132,6 @@ export class SearchPage implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        console.error('Error searching users:', err);
         this.isLoading.set(false);
       }
     });

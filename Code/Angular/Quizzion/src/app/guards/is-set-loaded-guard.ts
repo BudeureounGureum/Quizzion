@@ -9,7 +9,6 @@ export const isSetLoadedGuard: CanActivateFn = (route, state) => {
   const currentSet = setService.currentSet();
 
   if (!currentSet) {
-    console.warn("Accès illicite. Redirection vers la page d'accueil.");
     router.navigate(['home-page']);
     return false;
   }

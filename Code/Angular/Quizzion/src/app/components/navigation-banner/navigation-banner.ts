@@ -78,7 +78,6 @@ export class NavigationBanner implements OnInit {
       next: (tags: Tag[]) => {
         this.availableTags.set(tags);
       },
-      error: (err: Error) => {console.error('Erreur lors du chargement des tags:', err);}
     });
     this.subscription = tagSubscription;
   }
@@ -168,7 +167,6 @@ export class NavigationBanner implements OnInit {
         this.router.navigate(['landing-page']);
       },
       error: (err) => {
-        console.error('Logout error:', err);
         // Force logout on client side even if server fails
         this.router.navigate(['landing-page']);
       }

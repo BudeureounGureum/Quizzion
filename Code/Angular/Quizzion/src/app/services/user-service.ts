@@ -91,7 +91,7 @@ export class UserService {
   }
 
   removeSet(setID: number): Observable<ISet | null> {
-    return this.http.patch<ISet>(this.BackEndURL + this.loggedInUser()!.id + '/removeSaveSet/' + setID, {});
+    return this.http.patch<ISet>(this.BackEndURL + this.loggedInUser()!.id + '/removeSavedSet/' + setID, {});
   }
 
   searchUser(username: string): Observable<User | null> {

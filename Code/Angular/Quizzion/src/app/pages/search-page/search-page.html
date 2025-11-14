@@ -10,25 +10,6 @@
       } @else {
         <h1>Recherche</h1>
       }
-
-      <div class="mode-toggle">
-        <button
-          mat-raised-button
-          [class.active]="searchMode() === 'sets'"
-          (click)="toggleSearchMode()"
-          class="mode-btn">
-          <mat-icon>folder</mat-icon>
-          Sets
-        </button>
-        <button
-          mat-raised-button
-          [class.active]="searchMode() === 'users'"
-          (click)="toggleSearchMode()"
-          class="mode-btn">
-          <mat-icon>people</mat-icon>
-          Utilisateurs
-        </button>
-      </div>
     </div>
 
     <div class="results-section">
@@ -36,7 +17,7 @@
         <div class="loading">
           <p>Chargement...</p>
         </div>
-      } @else if (searchMode() === 'sets') {
+      } @else {
         @if (searchedSets().length > 0) {
           <div class="sets-grid">
             @for (set of searchedSets(); track set.id) {
@@ -69,22 +50,6 @@
           <div class="no-results">
             <mat-icon>search_off</mat-icon>
             <p>Aucun set trouvé</p>
-          </div>
-        }
-      } @else {
-        @if (searchedUsers().length > 0) {
-          <div class="users-list">
-            @for (user of searchedUsers(); track user.id) {
-              <div class="user-card" (click)="selectUser(user)">
-                <div class="user-avatar-large">{{ getUserInitial(user) }}</div>
-                <span class="user-name">{{ user.username() }}</span>
-              </div>
-            }
-          </div>
-        } @else {
-          <div class="no-results">
-            <mat-icon>person_off</mat-icon>
-            <p>Aucun utilisateur trouvé</p>
           </div>
         }
       }

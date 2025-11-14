@@ -70,7 +70,6 @@ export class SavedSetsPage implements OnInit, OnDestroy {
         this.savedSetsLoading.set(false);
       },
       error: (err) => {
-        console.error('Erreur lors du chargement des sets enregistrés:', err);
         this.savedSetsLoading.set(false);
       }
     });
