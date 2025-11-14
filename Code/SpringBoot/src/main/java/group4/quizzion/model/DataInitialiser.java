@@ -133,12 +133,12 @@ public class DataInitialiser {
             var set6 = new QuestionSet("Set test vide", "", true, 1L, users.getFirst());
             questionSetRepository.save(set6);
 
-            var set7 = new QuestionSet("Capitales du monde", "geographie-capitale.pdf", true, 148L, users.get(5));
+            var set7 = new QuestionSet("Capitales du monde 2", "geographie-capitale.pdf", true, 148L, users.get(5));
             set5.addTag(tags.get(6));
             set5.addTag(tags.get(12));
             set5.getUsersSave().addAll(users);
             var questions7 = List.of(
-                    new Question(QuestionType.IMAGE, "Quelle est la capitale de la France ?", "Paris", set7),
+                    new Question(QuestionType.IMAGE, "france.png", "Paris", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de l'Italie ?", "Rome", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de l'Australie ?", "Canberra", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale du Japon ?", "Tokyo", set7),
@@ -147,7 +147,7 @@ public class DataInitialiser {
                     new Question(QuestionType.TEXT, "Quelle est la capitale de l'Inde ?", "New Delhi", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de l'Égypte ?", "Le Caire", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale du Canada ?", "Ottawa", set7),
-                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Afrique du Sud ?", "Pretoria", set7),
+                    new Question(QuestionType.IMAGE, "croatie.jpg", "Zagreb", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de la Russie ?", "Moscou", set7),
                     new Question(QuestionType.TEXT, "Quelle est la capitale de la Chine ?", "Pékin", set7)
             );
