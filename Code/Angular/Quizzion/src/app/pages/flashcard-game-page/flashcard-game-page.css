@@ -2,8 +2,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    overflow-x: hidden; /* Prevent horizontal scroll */
-    overflow-y: hidden; /* Prevent vertical scroll */
+    overflow-x: hidden;
+    overflow-y: hidden;
 }
 
 body {
@@ -12,8 +12,8 @@ body {
     flex-direction: column;
     align-items: center;
     padding-top: 40px;
-    overflow-x: hidden; /* Prevent horizontal scroll during animations */
-    overflow-y: hidden; /* Prevent vertical scroll */
+    overflow-x: hidden;
+    overflow-y: hidden;
 }
 
 #flashcard-area{
@@ -29,11 +29,11 @@ body {
     height: 430px;
     display: flex;
     align-items: center;
-    pointer-events: none; /* Prevent capturing scroll events */
+    pointer-events: none;
 }
 
 #flashcard-display-area * {
-    pointer-events: auto; /* Re-enable pointer events for children */
+    pointer-events: auto;
 }
 
 .flashcard-group {
@@ -57,9 +57,22 @@ body {
     padding: 20px;
     text-align: center;
     line-height: 25px;
+    overflow: hidden;
 }
 
-/* Flip animations - only applied when .animate-flip class is present */
+.flashcard-text {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.question-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
 @keyframes toFront{
     0% {
         top: 0px;
@@ -101,8 +114,6 @@ body {
     }
 }
 
-/* Card transition animations - applied to the whole group */
-/* Forward animations (next card) */
 @keyframes slideOutLeft{
     0% {
         transform: translateX(0) scale(1);
@@ -125,7 +136,6 @@ body {
     }
 }
 
-/* Backward animations (previous card) */
 @keyframes slideOutRight{
     0% {
         transform: translateX(0) scale(1);
@@ -148,7 +158,6 @@ body {
     }
 }
 
-/* Base positions without animation */
 .shown-flashcard {
     top: 30px;
     left: 0px;
@@ -161,7 +170,6 @@ body {
     z-index: 1;
 }
 
-/* Apply animations only when animate-flip class is present */
 .shown-flashcard.animate-flip {
     animation: toFront 400ms ease-in-out;
 }
@@ -170,7 +178,6 @@ body {
     animation: toBack 400ms ease-in-out;
 }
 
-/* Apply transition animations to the group */
 .flashcard-group.transitioning-forward {
     animation: slideOutLeft 500ms ease-in-out forwards, slideInFromRight 500ms ease-in-out 500ms forwards;
 }
@@ -205,7 +212,7 @@ body {
 }
 
 #index {
-    position: relative; 
+    position: relative;
     margin-left: 500px;
     background-color: #babdbc;
     border-radius: 30px;
@@ -242,7 +249,7 @@ body {
     text-align: center;
     font-size: 14px;
     font-weight: 500;
-    line-height: 50px; /* 225% */
+    line-height: 50px;
     letter-spacing: 1.25px;
 }
 
@@ -254,11 +261,10 @@ body {
     text-align: center;
     font-size: 14px;
     font-weight: 500;
-    line-height: 50px; /* 225% */
+    line-height: 50px;
     letter-spacing: 1.25px;
 }
 
-/* Responsive design for smaller screens */
 @media (max-width: 768px) {
     #flashcard-display-area {
         width: 90vw;
@@ -274,7 +280,7 @@ body {
         font-size: clamp(12px, 3vw, 16px);
     }
 
-    /* Adjust positioning for smaller screens */
+
     .shown-flashcard {
         left: 50%;
         transform: translateX(-50%);
@@ -285,7 +291,7 @@ body {
         transform: translateX(-50%);
     }
 
-    /* Fix animations to work with new positioning */
+
     .shown-flashcard.animate-flip {
         animation: toFrontMobile 400ms ease-in-out;
     }
@@ -315,7 +321,6 @@ body {
     }
 }
 
-/* Mobile animations with centered positioning */
 @keyframes toFrontMobile {
     0% {
         top: 0px;

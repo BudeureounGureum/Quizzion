@@ -1,0 +1,93 @@
+<nav>
+  <app-navigation-banner></app-navigation-banner>
+</nav>
+
+<div class="search-page">
+  <div class="search-content">
+    <div class="search-header">
+      @if (searchQuery()) {
+        <h2 class="search-query">Recherche: {{ searchQuery() }}</h2>
+      } @else {
+        <h1>Recherche</h1>
+      }
+
+      <div class="mode-toggle">
+        <button
+          mat-raised-button
+          [class.active]="searchMode() === 'sets'"
+          (click)="toggleSearchMode()"
+          class="mode-btn">
+          <mat-icon>folder</mat-icon>
+          Sets
+        </button>
+        <button
+          mat-raised-button
+          [class.active]="searchMode() === 'users'"
+          (click)="toggleSearchMode()"
+          class="mode-btn">
+          <mat-icon>people</mat-icon>
+          Utilisateurs
+        </button>
+      </div>
+    </div>
+
+    <div class="results-section">
+      @if (isLoading()) {
+        <div class="loading">
+          <p>Chargement...</p>
+        </div>
+      } @else if (searchMode() === 'sets') {
+        @if (searchedSets().length > 0) {
+          <div class="sets-grid">
+            @for (set of searchedSets(); track set.id) {
+              <div class="set-card" (click)="selectSet(set)">
+                @if (getSetImageUrl(set)) {
+                  <img [src]="getSetImageUrl(set)" alt="{{ set.title }}" class="set-image">
+                } @else {
+                  <div class="set-placeholder">
+                    <mat-icon>quiz</mat-icon>
+                  </div>
+                }
+                <div class="set-info">
+                  <h3 class="set-title">{{ set.title }}</h3>
+                  @if (set.tags().length > 0) {
+                    <div class="set-tags">
+                      @for (tag of set.tags(); track tag.id) {
+                        <span class="tag-chip">{{ tag.name }}</span>
+                      }
+                    </div>
+                  }
+                  <div class="creator-info">
+                    <div class="creator-avatar">U</div>
+                    <span class="creator-name">Utilisateur {{ set.creatorID }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="no-results">
+            <mat-icon>search_off</mat-icon>
+            <p>Aucun set trouvé</p>
+          </div>
+        }
+      } @else {
+        @if (searchedUsers().length > 0) {
+          <div class="users-list">
+            @for (user of searchedUsers(); track user.id) {
+              <div class="user-card" (click)="selectUser(user)">
+                <div class="user-avatar-large">{{ getUserInitial(user) }}</div>
+                <span class="user-name">{{ user.username() }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="no-results">
+            <mat-icon>person_off</mat-icon>
+            <p>Aucun utilisateur trouvé</p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

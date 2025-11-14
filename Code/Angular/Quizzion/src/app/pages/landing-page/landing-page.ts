@@ -3,7 +3,6 @@ import { NavigationBanner } from '../../components/navigation-banner/navigation-
 import { MatButtonModule } from '@angular/material/button';
 import { Router} from '@angular/router';
 import { UserService } from '../../services/user-service';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-landing-page',
@@ -11,18 +10,11 @@ import { Subscription } from 'rxjs';
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css'
 })
-export class LandingPage implements OnDestroy {
+export class LandingPage {
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
-  private userSubscription: Subscription | null = null;
 
   redirectToRegisterPage() {
     this.router.navigate(['register-page']);
-  }
-
-  ngOnDestroy(): void {
-    if (this.userSubscription) {
-      this.userSubscription.unsubscribe();
-    }
   }
 }

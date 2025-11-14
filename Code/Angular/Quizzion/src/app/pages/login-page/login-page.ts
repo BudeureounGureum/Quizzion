@@ -8,7 +8,7 @@ import { MatError, MatFormFieldModule, MatLabel } from '@angular/material/form-f
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { resetConsumerBeforeComputation } from '@angular/core/primitives/signals';
+import { ILogin } from '../../interfaces/login-interface';
 
 @Component({
   selector: 'app-login-page',
@@ -19,16 +19,9 @@ import { resetConsumerBeforeComputation } from '@angular/core/primitives/signals
 export class LoginPage implements OnDestroy {
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
-  private userSubscription: Subscription | null = null;
   private formBuilder = inject(FormBuilder);
-  private loginSuccess = signal<boolean>(true);
 
-  private successfulLogin(): void {
-    if(this.loginSuccess()){
-      this.formGroup.reset();
-      this.router.navigate(['home-page']);
-    }
-  }
+  private subscriptions: Subscription[] = [];
 
   formGroup = this.formBuilder.group({
     identifier: ['', [Validators.required]],
@@ -66,20 +59,20 @@ export class LoginPage implements OnDestroy {
 
   handleSubmit(): void {
     this.submitErrorMessage.set('');
-    this.successfulLogin();
-    // TODO: Implement login logic
-    // this.userSubscription = this.userService.login(
-    //   this.formGroup.get('identifier')!.value!,
-    //   this.formGroup.get('password')!.value!
-    // ).subscribe({
-    //   error: err => {this.submitErrorMessage.set('Login failed. Please check your credentials.'); this.loginSuccess.set(false);}
-    // });
-    // this.successfulLogin();
+
+    let userData: ILogin = {
+       identity: this.formGroup.get('identifier')!.value!,
+       password: this.formGroup.get('password')!.value!
+    };
+    
+    let sub: Subscription = this.userService.logUser(userData).subscribe({
+       error: err => {this.submitErrorMessage.set(err)},
+       complete: () => { this.formGroup.reset(); this.router.navigate(['home-page']); }
+     });
+     this.subscriptions.push(sub);
   }
 
   ngOnDestroy(): void {
-    if (this.userSubscription) {
-      this.userSubscription.unsubscribe();
-    }
+    this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 }

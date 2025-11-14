@@ -1,17 +1,83 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable, of, tap } from 'rxjs';
 import { Set } from '../models/set';
+import { ISet } from '../interfaces/set-interface';
+import { ITag } from '../interfaces/tag-interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SetService {
   private readonly http = inject(HttpClient);
-  private readonly BackEndURL = 'http://localhost:8090';
+  private readonly BackEndURL = 'http://localhost:8090/api/questionset/';
 
-  /*getCreatedSets(userID: number): Observable<Set[]> {
-    return this.http.get<Set[]>(this.BackEndURL + '/api/user/' + userID + '/createdSets').pipe(
+  private readonly popularSetsCache = signal<ISet[]>([]);
+  readonly currentSet = signal<Set | null>(null);
 
-    );*/
+  postSet(setData: ISet): Observable<Set | null> {
+    return this.http.post<ISet>(this.BackEndURL + 'add', setData).pipe(
+      map((data: ISet) => Set.fromJson(data))
+    );
+  }
+
+  updateSet(setData: ISet): Observable<Set | null> {
+    return this.http.put<ISet>(this.BackEndURL + 'update', setData).pipe(
+      tap((data: ISet) => {
+        this.currentSet.set(Set.fromJson(data));
+      }),
+      map((data: ISet) => this.currentSet())
+    );
+  }
+
+  deleteSet(setID: number): Observable<void> {
+    return this.http.delete<void>(this.BackEndURL + setID + '/delete').pipe(
+      tap(() => {this.currentSet.set(null);})
+    );
+  }
+
+  searchSets(query: string): Observable<ISet[] | null> {
+    return this.http.get<ISet[]>(this.BackEndURL + 'search=' + query);
+  }
+
+  addTag(tagID: number): Observable<ITag | null> {
+    return this.http.patch<ITag>(this.BackEndURL + this.currentSet()?.id + '/addtag/' + tagID, {});
+  }
+
+  removeTag(tagID: number): Observable<number | null> {
+    return this.http.patch<number>(this.BackEndURL + this.currentSet()?.id + '/removetag/' + tagID, {});
+  }
+
+  addQuestion(questionID: number): Observable<ISet | null> {
+    return this.http.patch<ISet>(this.BackEndURL + this.currentSet()?.id + '/addquestion/' + questionID, {});
+  }
+
+  removeQuestion(questionID: number): Observable<number | null> {
+    return this.http.patch<number>(this.BackEndURL + this.currentSet()?.id + '/removequestion/' + questionID, {});
+  }
+
+  addView(): Observable<ISet | null> {
+    return this.http.patch<ISet>(this.BackEndURL + this.currentSet()?.id + '/addOneView', {});
+  }
+
+  getTags(setID: number): Observable<ITag[]> {
+    return this.http.get<ITag[]>(this.BackEndURL + setID + '/tags');
+  }
+
+  getPopularSets(forceRefresh: boolean = false): Observable<ISet[]> {
+    if (!forceRefresh && this.popularSetsCache().length > 0) {
+      return of(this.popularSetsCache());
+    }
+
+    return this.http.get<ISet[]>(this.BackEndURL + 'popular').pipe(
+      tap((setsData: ISet[]) => {
+        this.popularSetsCache.set(setsData);
+      }),
+      map((setsData: ISet[]) => setsData)
+    );
+  }
+
+  refreshPopularSets(): Observable<ISet[]> {
+    return this.getPopularSets(true);
+  }
 }

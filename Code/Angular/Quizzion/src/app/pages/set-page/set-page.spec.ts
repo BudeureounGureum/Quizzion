@@ -1,0 +1,23 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { SetPage } from './set-page';
+
+describe('SetPage', () => {
+  let component: SetPage;
+  let fixture: ComponentFixture<SetPage>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SetPage]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(SetPage);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

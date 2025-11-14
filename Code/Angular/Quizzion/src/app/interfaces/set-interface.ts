@@ -3,9 +3,8 @@ export interface ISet {
     readonly id?: number;
     readonly title: string;
     readonly lessonPath?: string;
-    readonly public: boolean;
+    readonly isPublic: boolean;
     readonly creatorID: number;
-    // readonly userSave?: number[];
-    readonly tags: number[];
-    readonly questions: number[];
+    readonly views?: number;
+    readonly saves?: number;
 }

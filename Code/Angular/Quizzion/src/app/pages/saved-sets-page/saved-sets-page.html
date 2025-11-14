@@ -1,0 +1,35 @@
+<nav>
+    <app-navigation-banner></app-navigation-banner>
+</nav>
+<body>
+    <div class="section">
+        <div class="sectionTitle">
+            <div class="topTitleSetup">
+                <div class="leftBorder"></div>
+                <p class="title">Sets Enregistrés</p>
+            </div>
+            <div class="bottomTitleSetup"></div>
+        </div>
+        <div class="setsDisplay">
+            @if (savedSetsLoading()) {
+                <div class="loadingPlaceholder">
+                    <mat-icon class="loadingIcon">hourglass_empty</mat-icon>
+                    <p>Chargement de vos sets enregistrés...</p>
+                </div>
+            } @else if (savedSets().length === 0) {
+                <div class="emptyPlaceholder">
+                    <mat-icon class="emptyIcon">bookmark_border</mat-icon>
+                    <p>Vous n'avez pas encore enregistré de sets</p>
+                </div>
+            } @else {
+                {{savedSets().length}}
+                @for(setPreview of savedSets(); track setPreview.set.id; let idx = $index) {
+                    <div class="setDisplay" (click)="redirectToSavedSetPage(idx)">
+                        <p>{{setPreview.set.title}}</p>
+                        <p>{{setPreview.creatorUsername}}</p>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</body>

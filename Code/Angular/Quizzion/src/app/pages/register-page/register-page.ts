@@ -1,7 +1,7 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { MatError, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { UserService } from '../../services/user-service';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
@@ -9,12 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { NavigationBanner } from '../../components/navigation-banner/navigation-banner';
 import { IUser } from '../../interfaces/user-interface';
-import { User } from '../../models/user';
 
 @Component({
   selector: 'app-register-page',
   imports: [MatFormFieldModule, MatInputModule, MatLabel, MatError, ReactiveFormsModule, MatIconModule, MatButtonModule, NavigationBanner],
-  //template: {},
   templateUrl: './register-page.html',
   styleUrl: './register-page.css',
 })
@@ -23,14 +21,6 @@ export class RegisterPage implements OnDestroy {
   private readonly userService = inject(UserService);
   private userSubscription: Subscription | null = null;
   private formBuilder = inject(FormBuilder);
-  private registerSuccess = signal<boolean>(true);
-
-  private successfulRegistration(): void {
-    if(this.registerSuccess()){
-      this.formGroup.reset();
-      this.router.navigate(['home-page']);
-    }
-  }
 
   formGroup = this.formBuilder.group({
     username: ['', [Validators.required]],
@@ -144,10 +134,10 @@ export class RegisterPage implements OnDestroy {
       password: this.formGroup.get('password')!.value!,
       revisionStreak: 0,
     };
-    this.userSubscription = this.userService.postUser(userData).subscribe({
-      error: err => {this.submitErrorMessage.set("Echec de l'inscription. Essayer à nouveau."); this.registerSuccess.set(false);}
+    this.userSubscription = this.userService.registerUser(userData).subscribe({
+      error: err => {this.submitErrorMessage.set(err)},
+      complete: () => {this.formGroup.reset(); this.router.navigate(['home-page']);}
     });
-    this.successfulRegistration();
   }
 
   ngOnDestroy(): void {

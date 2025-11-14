@@ -1,0 +1,111 @@
+<nav>
+  <app-navigation-banner></app-navigation-banner>
+</nav>
+
+<div class="body">
+  <div class="header">
+    <div class="creator-info" (click)="navigateToCreatorProfile()">
+      <div class="creator-avatar">{{ creatorName().charAt(0).toUpperCase() }}</div>
+      <span class="creator-name">{{ creatorName() }}</span>
+    </div>
+
+    <h1 class="set-title">{{ setTitle }}</h1>
+  </div>
+
+  <div class="tags-section">
+    @for (tag of tags(); track tag) {
+      <span class="tag">{{ tag }}</span>
+    }
+  </div>
+
+  <div class="bottom-bar">
+    <div class="game-buttons">
+      <button mat-raised-button class="game-btn flashcard-btn" (click)="launchFlashcardGame()">
+        <mat-icon>style</mat-icon>
+        Flashcards
+      </button>
+      <button mat-raised-button class="game-btn exam-btn" (click)="launchExamGame()">
+        <mat-icon>quiz</mat-icon>
+        Examen
+      </button>
+      <button
+        mat-raised-button
+        class="game-btn memory-btn"
+        [disabled]="!hasEnoughQuestionsForMemory"
+        (click)="launchMemoryGame()">
+        <mat-icon>extension</mat-icon>
+        Memory
+      </button>
+    </div>
+
+    <button
+      mat-stroked-button
+      class="pdf-btn"
+      [class.has-pdf]="hasPdf"
+      [disabled]="!hasPdf"
+      (click)="openPdf()">
+      <mat-icon>{{ hasPdf ? 'picture_as_pdf' : 'block' }}</mat-icon>
+      {{ hasPdf ? 'Voir la leçon' : 'Pas de leçon' }}
+    </button>
+
+    <div class="right-section">
+      <div class="stats-section">
+        <div class="stat-item">
+          <mat-icon>visibility</mat-icon>
+          <span>{{ views() }} Vues</span>
+        </div>
+        <div class="stat-item">
+          <mat-icon>bookmark</mat-icon>
+          <span>{{ saves() }} Enregistrements</span>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button mat-raised-button class="modify-btn" (click)="modifySet()">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+        <button
+          mat-raised-button
+          class="save-btn"
+          [class.saved]="isSaved()"
+          [class.saving]="isSaving()"
+          (click)="saveSet()"
+          [disabled]="isUserCreator || isSaving()">
+          <mat-icon>{{ isSaved() ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+          {{ isSaved() ? 'Enregistré' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="questions-section">
+    <div class="questions-grid">
+      @for (question of questions; track question.id) {
+        <div
+          class="question-card"
+          [class.flipped]="isCardFlipped($index)"
+          (click)="flipCard($index)">
+          <div class="card-inner">
+            <div class="card-front">
+              @if (question.questionType === 0) {
+                <div class="card-content text-content">
+                  <p>{{ question.wording }}</p>
+                </div>
+              } @else {
+                <div class="card-content image-content">
+                  <img [src]="getQuestionImageUrl(question)" [alt]="'Question ' + ($index + 1)">
+                </div>
+              }
+            </div>
+            <div class="card-back">
+              <div class="card-content answer-content">
+                <p>{{ question.answer }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

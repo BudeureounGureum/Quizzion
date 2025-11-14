@@ -1,0 +1,112 @@
+<nav>
+  <app-navigation-banner></app-navigation-banner>
+</nav>
+
+@if (!showRecap()) {
+<body [class.flash-green]="correctAnimation()" [class.flash-red]="wrongAnimation()">
+    <div class="question-area">
+        @if (currentQuestion.questionType === 0) {
+        <div class="question-text">
+            <p>{{ currentQuestion.wording }}</p>
+        </div>
+        } @else {
+        <div class="question-image">
+            <img [src]="getQuestionImageUrl(currentQuestion)" [alt]="'Question ' + (currentQuestionIndex)">
+        </div>
+        }
+    </div>
+
+        <div class="answer-section">
+        <div class="stats-bar">
+        <div class="score-section">
+            <div class="score-item wrong" [class.animate-pulse]="wrongAnimation()">
+            <mat-icon>close</mat-icon>
+            <span>{{ wrongs }}</span>
+            </div>
+            <div class="score-item correct" [class.animate-pulse]="correctAnimation()">
+            <mat-icon>check</mat-icon>
+            <span>{{ corrects }}</span>
+            </div>
+        </div>
+
+        <div class="progress">
+            <span>{{ currentQuestionIndex }} / {{ setLength }}</span>
+        </div>
+        </div>
+
+        @if (showCorrectAnswer()) {
+          <div class="correct-answer-display">
+            <p>La bonne réponse était : <strong>{{ correctAnswerText() }}</strong></p>
+          </div>
+        }
+
+        <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()">
+            <mat-form-field appearance="outline" class="answer-input-wrapper">
+                <input
+                    matInput
+                    type="text"
+                    class="answer-input"
+                    placeholder="Réponse ..."
+                    formControlName="answer">
+                <button
+                    mat-icon-button
+                    matSuffix
+                    class="submit-btn"
+                    type="submit"
+                    [disabled]="answerForm.invalid || isAnimating()">
+                    <mat-icon>arrow_forward</mat-icon>
+                </button>
+                @if (answerForm.get('answer')?.hasError('required') && answerForm.get('answer')?.touched) {
+                  <mat-error>La réponse est requise</mat-error>
+                }
+            </mat-form-field>
+        </form>
+    </div>
+</body>
+} @else {
+<div class="recap-container">
+    <h2 class="recap-title">Récapitulatif</h2>
+
+    <div class="recap-score">
+        <div class="score-item correct">
+            <mat-icon>check</mat-icon>
+            <span>{{ corrects }}</span>
+        </div>
+        <div class="score-item wrong">
+            <mat-icon>close</mat-icon>
+            <span>{{ wrongs }}</span>
+        </div>
+    </div>
+
+    <div class="recap-content">
+        @for (answer of userAnswers(); track $index) {
+        <div class="recap-item" [class.correct]="answer.isCorrect" [class.wrong]="!answer.isCorrect">
+            <div class="question-number">Q{{ $index + 1 }}</div>
+            <div class="recap-question">
+                @if (answer.question.questionType === 0) {
+                    <p>{{ answer.question.wording }}</p>
+                } @else {
+                    <img [src]="getQuestionImageUrl(answer.question)" [alt]="'Question ' + ($index + 1)">
+                }
+            </div>
+            <div class="recap-answer">
+                <div class="answer-status">
+                    <mat-icon>{{ answer.isCorrect ? 'check_circle' : 'cancel' }}</mat-icon>
+                </div>
+                <div class="answer-details">
+                    <p class="user-answer">Votre réponse: <strong>{{ answer.userAnswer }}</strong></p>
+                    @if (!answer.isCorrect) {
+                        <p class="correct-answer">Réponse correcte: <strong>{{ answer.question.answer }}</strong></p>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+
+    <button mat-raised-button class="exit-btn" (click)="exitQuiz()">
+        <mat-icon>arrow_back</mat-icon>
+        Retour au Set
+    </button>
+</div>
+}

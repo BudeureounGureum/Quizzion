@@ -3,13 +3,9 @@ import { NavigationBanner } from '../../components/navigation-banner/navigation-
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router} from '@angular/router';
-import { UserService } from '../../services/user-service';
-//import { IQuestion } from '../../interface/interface-question';
-
-interface question{
-  wording: string;
-  answer: string;
-}
+import { SetService } from '../../services/set-service';
+import { ImageService } from '../../services/image-service';
+import { IQuestion } from '../../interfaces/question-interface';
 
 @Component({
   selector: 'app-flashcard-game-page',
@@ -23,33 +19,16 @@ interface question{
   }
 })
 export class FlashcardGamePage {
-  // readonly left side of = means can't reassign variable
-  // .asReadOnly means no .set / .update
   private readonly router = inject(Router);
-  private readonly userService = inject(UserService);
-  /*private readonly cards: question[] = [  //will be an input<>
-    { wording: 'Question 1', answer: 'Answer 1' },
-    { wording: 'Question 2', answer: 'Answer 2' },
-  ];*/
-  private readonly cards: question[] = this.userService.user()?.savedSets()[0].questions().map( q => {
-    return {
-      wording: q.wording,
-      answer: q.answer
-    };
-  }) || [{wording: 'No cards available', answer: 'No cards available'},
-    {wording: 'No cards available', answer: 'No cards available'}
-  ];
+  private readonly setService = inject(SetService);
+  private readonly imageService = inject(ImageService);
+  private readonly cards: IQuestion[] = this.setService.currentSet()!.questions();
   private readonly _index = signal<number>(1);
   readonly index = this._index.asReadonly();
   private readonly isShowingQuestion = signal<boolean>(true);
   
-  // Track whether flip animation should be active
   private readonly shouldAnimateFlip = signal<boolean>(false);
-  
-  // Track whether card transition animation should be active
   private readonly isTransitioning = signal<boolean>(false);
-  
-  // Track transition direction (for different animations)
   private readonly transitionDirection = signal<'forward' | 'backward' | null>(null);
   
   readonly questionState = computed<string>(() => {
@@ -75,7 +54,6 @@ export class FlashcardGamePage {
   });
   
   readonly toggleButtonClass = computed<string>(() => {
-    // Hide during card transitions, disable during flip animations
     if (this.isTransitioning()) {
       return 'hidden';
     }
@@ -85,13 +63,19 @@ export class FlashcardGamePage {
     return '';
   });
   
-  private readonly _setLength: number = this.cards.length // computed<number>(() => this.cards.length);
+  private readonly _setLength: number = this.cards.length;
 
   get setLength(): number {return this._setLength;};
 
   readonly questionCardText = computed(() => this.cards[this.index() - 1].wording);
-
   readonly answerCardText = computed(() => this.cards[this.index() - 1].answer);
+  readonly questionType = computed(() => this.cards[this.index() - 1].questionType);
+  readonly questionImageUrl = computed(() => {
+    const currentCard = this.cards[this.index() - 1];
+    return currentCard.questionType === 1
+      ? this.imageService.getImageUrl(currentCard.wording)
+      : '';
+  });
 
   onSpaceKey(event: Event): void {
     event.preventDefault();
@@ -99,37 +83,31 @@ export class FlashcardGamePage {
   }
 
   toggleDisplayedText(): void{
-    // Don't toggle if animations are in progress
     if (this.isTransitioning() || this.shouldAnimateFlip()) {
       return;
     }
     
-    // Enable animation before toggling
     this.shouldAnimateFlip.set(true);
     this.isShowingQuestion.update(v => !v);
     
-    // Reset animation flag after animation completes
     setTimeout(() => {
       this.shouldAnimateFlip.set(false);
     }, 400);
   }
 
   previousCard(): void{
-    // Don't allow if already transitioning or at first card
     if (this.isTransitioning() || this.index() <= 1) {
       return;
     }
-    
-    // Trigger backward transition animation
+
     this.transitionDirection.set('backward');
     this.isTransitioning.set(true);
     
     // Wait for exit animation to complete before changing card
     setTimeout(() => {
       this._index.update(v => v-1);
-      this.isShowingQuestion.set(true); // Reset to show question for new card
+      this.isShowingQuestion.set(true); 
       
-      // Reset transition flag after enter animation completes
       setTimeout(() => {
         this.isTransitioning.set(false);
         this.transitionDirection.set(null);
@@ -138,21 +116,17 @@ export class FlashcardGamePage {
   }
   
   nextCard(): void{
-    // Don't allow if already transitioning or at last card
     if (this.isTransitioning() || this.index() >= this.cards.length) {
       return;
     }
     
-    // Trigger forward transition animation
     this.transitionDirection.set('forward');
     this.isTransitioning.set(true);
     
-    // Wait for exit animation to complete before changing card
     setTimeout(() => {
       this._index.update(v => v+1);
-      this.isShowingQuestion.set(true); // Reset to show question for new card
+      this.isShowingQuestion.set(true);
       
-      // Reset transition flag after enter animation completes
       setTimeout(() => {
         this.isTransitioning.set(false);
         this.transitionDirection.set(null);

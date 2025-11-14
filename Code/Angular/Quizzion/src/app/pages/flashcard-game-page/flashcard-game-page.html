@@ -6,10 +6,14 @@
         <div id="flashcard-display-area">
             <div [class]="flashcardGroupClass()">
                 <div class="flashcard" [class]="questionState()">
-                    {{questionCardText()}}
+                    @if(questionType()===1){
+                        <img [src]="questionImageUrl()" alt="Question Image" class="question-image">
+                    } @else {
+                        <span class="flashcard-text">{{questionCardText()}}</span>
+                    }
                 </div>
                 <div class="flashcard" [class]="answerState()">
-                    {{answerCardText()}}
+                    <span class="flashcard-text">{{answerCardText()}}</span>
                 </div>
             </div>
             <button id="toggleButton" [class]="toggleButtonClass()" matIconButton (click)="toggleDisplayedText()">
