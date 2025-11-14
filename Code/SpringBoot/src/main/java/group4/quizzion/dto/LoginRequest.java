@@ -1,23 +1,23 @@
 package group4.quizzion.dto;
 
 public class LoginRequest {
-    private String username;
+    private String identity;
     private String password;
 
     public LoginRequest() {
     }
 
-    public LoginRequest(String username, String password) {
-        this.username = username;
+    public LoginRequest(String identity, String password) {
+        this.identity = identity;
         this.password = password;
     }
 
-    public String getUsername() {
-        return username;
+    public String getIdentity() {
+        return identity;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setIdentity(String identity) {
+        this.identity = identity;
     }
 
     public String getPassword() {
@@ -28,4 +28,3 @@ public class LoginRequest {
         this.password = password;
     }
 }
-
