@@ -37,7 +37,7 @@ export class SavedSetsPage implements OnInit, OnDestroy {
     const loadSet: Set = Set.fromJson(this.savedSets()[index].set);
     this.subscriptions.push(loadSet.loadTags(this.setService).subscribe());
     this.subscriptions.push(loadSet.loadQuestions(this.setService).subscribe());
-    this.setService.currentSet.set(loadSet);
+    this.setService.setCurrentSet(loadSet);
     this.router.navigate(['set-page']);
   }
 

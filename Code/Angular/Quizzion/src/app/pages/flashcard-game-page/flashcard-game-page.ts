@@ -4,7 +4,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router} from '@angular/router';
 import { SetService } from '../../services/set-service';
-import { ImageService } from '../../services/image-service';
 import { IQuestion } from '../../interfaces/question-interface';
 
 @Component({
@@ -19,9 +18,10 @@ import { IQuestion } from '../../interfaces/question-interface';
   }
 })
 export class FlashcardGamePage {
+  // readonly left side of = means can't reassign variable
+  // .asReadOnly means no .set / .update
   private readonly router = inject(Router);
   private readonly setService = inject(SetService);
-  private readonly imageService = inject(ImageService);
   private readonly cards: IQuestion[] = this.setService.currentSet()!.questions();
   private readonly _index = signal<number>(1);
   readonly index = this._index.asReadonly();
@@ -70,12 +70,6 @@ export class FlashcardGamePage {
   readonly questionCardText = computed(() => this.cards[this.index() - 1].wording);
   readonly answerCardText = computed(() => this.cards[this.index() - 1].answer);
   readonly questionType = computed(() => this.cards[this.index() - 1].questionType);
-  readonly questionImageUrl = computed(() => {
-    const currentCard = this.cards[this.index() - 1];
-    return currentCard.questionType === 1
-      ? this.imageService.getImageUrl(currentCard.wording)
-      : '';
-  });
 
   onSpaceKey(event: Event): void {
     event.preventDefault();

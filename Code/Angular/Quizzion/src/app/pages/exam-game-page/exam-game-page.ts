@@ -40,9 +40,27 @@ export class ExamGamePage implements OnInit, OnDestroy {
 
   private loadedSet: Set = Set.fromJson(this.setService.currentSet()!);
 
+  // private loadedSet: Set = Set.fromJson({
+  //     title: 'Sample Set',
+  //     isPublic: true,
+  //     creatorID: 1,
+  // });
+  
+
   ngOnInit(): void {
     this.subs.push(this.loadedSet.loadTags(this.setService));
     this.subs.push(this.loadedSet.loadQuestions(this.setService));
+    // this.loadedSet.questions.set([Question.fromJson({
+    //   id: 1,
+    //   questionType: 0,
+    //   wording: 'Question 1',
+    //   answer: 'validAnswer'
+    // }), Question.fromJson({
+    //   id: 2,
+    //   questionType: 1,
+    //   wording: 'flashcard-game-page.png',
+    //   answer: 'validAnswer2'
+    // })]);
   }
 
   private readonly currentQuestionIndex_ = signal<number>(0);

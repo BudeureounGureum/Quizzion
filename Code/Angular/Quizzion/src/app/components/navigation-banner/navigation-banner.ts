@@ -38,12 +38,24 @@ export class NavigationBanner implements OnInit {
   searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   searchQuery = signal<string>('');
-  selectedTags = signal<number[]>([]);
+  selectedTags = signal<number[]>(this.loadSelectedTags());
   availableTags = signal<Tag[]>([]);
   showAvatarMenu = signal<boolean>(false);
   showTags = signal<boolean>(false);
   tagsAnimating = signal<boolean>(false);
   private isClickingChip = false;
+
+  private loadSelectedTags(): number[] {
+    const stored = sessionStorage.getItem('selectedTags');
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  }
 
   private get loggedInUser() {
     return this.userService.loggedInUser();
@@ -75,11 +87,11 @@ export class NavigationBanner implements OnInit {
     event.stopPropagation();
     this.isClickingChip = true;
     this.selectedTags.update(tags => {
-      if (tags.includes(tagId)) {
-        return tags.filter(id => id !== tagId);
-      } else {
-        return [...tags, tagId];
-      }
+      const updatedTags = tags.includes(tagId)
+        ? tags.filter(id => id !== tagId)
+        : [...tags, tagId];
+      sessionStorage.setItem('selectedTags', JSON.stringify(updatedTags));
+      return updatedTags;
     });
     // Refocus the search input to keep tags visible
     setTimeout(() => {

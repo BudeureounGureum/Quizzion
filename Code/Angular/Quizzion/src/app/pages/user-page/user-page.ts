@@ -91,7 +91,7 @@ export class UserPage implements OnInit, OnDestroy {
   }
 
   selectSet(set: Set): void {
-    this.setService.currentSet.set(set);
+    this.setService.setCurrentSet(set);
     this.router.navigate(['set-page']);
   }
 }

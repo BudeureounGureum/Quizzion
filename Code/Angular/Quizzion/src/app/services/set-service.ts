@@ -12,8 +12,33 @@ export class SetService {
   private readonly http = inject(HttpClient);
   private readonly BackEndURL = 'http://localhost:8090/api/questionset/';
 
-  private readonly popularSetsCache = signal<ISet[]>([]);
-  readonly currentSet = signal<Set | null>(null);
+  private readonly popularSetsCache = signal<ISet[]>(this.loadFromStorage('popularSetsCache', []));
+  readonly currentSet = signal<Set | null>(this.loadCurrentSet());
+
+  private loadCurrentSet(): Set | null {
+    const stored = sessionStorage.getItem('currentSet');
+    if (stored) {
+      try {
+        const setData = JSON.parse(stored);
+        return Set.fromJson(setData);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private loadFromStorage<T>(key: string, defaultValue: T): T {
+    const stored = sessionStorage.getItem(key);
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return defaultValue;
+      }
+    }
+    return defaultValue;
+  }
 
   postSet(setData: ISet): Observable<Set | null> {
     return this.http.post<ISet>(this.BackEndURL + 'add', setData).pipe(
@@ -25,6 +50,7 @@ export class SetService {
     return this.http.put<ISet>(this.BackEndURL + 'update', setData).pipe(
       tap((data: ISet) => {
         this.currentSet.set(Set.fromJson(data));
+        sessionStorage.setItem('currentSet', JSON.stringify(data));
       }),
       map((data: ISet) => this.currentSet())
     );
@@ -32,7 +58,10 @@ export class SetService {
 
   deleteSet(setID: number): Observable<void> {
     return this.http.delete<void>(this.BackEndURL + setID + '/delete').pipe(
-      tap(() => {this.currentSet.set(null);})
+      tap(() => {
+        this.currentSet.set(null);
+        sessionStorage.removeItem('currentSet');
+      })
     );
   }
 
@@ -72,6 +101,7 @@ export class SetService {
     return this.http.get<ISet[]>(this.BackEndURL + 'popular').pipe(
       tap((setsData: ISet[]) => {
         this.popularSetsCache.set(setsData);
+        sessionStorage.setItem('popularSetsCache', JSON.stringify(setsData));
       }),
       map((setsData: ISet[]) => setsData)
     );
@@ -79,5 +109,14 @@ export class SetService {
 
   refreshPopularSets(): Observable<ISet[]> {
     return this.getPopularSets(true);
+  }
+
+  setCurrentSet(set: Set | null): void {
+    this.currentSet.set(set);
+    if (set) {
+      sessionStorage.setItem('currentSet', JSON.stringify(set));
+    } else {
+      sessionStorage.removeItem('currentSet');
+    }
   }
 }

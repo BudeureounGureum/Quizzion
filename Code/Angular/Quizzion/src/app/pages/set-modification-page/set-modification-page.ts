@@ -520,7 +520,7 @@ export class SetModificationPage implements OnInit {
       
       await firstValueFrom(this.setService.deleteSet(this.originalSetData.id));
       
-      this.setService.currentSet.set(null);
+      this.setService.setCurrentSet(null);
       this.formGroup.reset();
       this.closeDeleteConfirmation();
 

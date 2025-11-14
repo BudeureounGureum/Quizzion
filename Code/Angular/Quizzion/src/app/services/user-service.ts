@@ -13,12 +13,50 @@ export class UserService {
   private readonly http = inject(HttpClient);
   private readonly BackEndURL: string = 'http://localhost:8090/api/user/';
 
-  readonly loggedInUser = signal<User | null>(new User({id: -1, username: 'James', email: '', revisionStreak: 0}));
-  readonly viewedUser = signal<User | null>(null);
+  readonly loggedInUser = signal<User | null>(this.loadLoggedInUser());
+  readonly viewedUser = signal<User | null>(this.loadViewedUser());
   
-  private readonly savedSetsCache = signal<ISet[]>([]);
-  private readonly createdSetsCache = signal<ISet[]>([]);
-  private readonly viewedUserPublicSetsCache = signal<ISet[]>([]);
+  private readonly savedSetsCache = signal<ISet[]>(this.loadFromStorage('savedSetsCache', []));
+  private readonly createdSetsCache = signal<ISet[]>(this.loadFromStorage('createdSetsCache', []));
+  private readonly viewedUserPublicSetsCache = signal<ISet[]>(this.loadFromStorage('viewedUserPublicSetsCache', []));
+
+  private loadLoggedInUser(): User | null {
+    const stored = sessionStorage.getItem('loggedInUser');
+    if (stored) {
+      try {
+        const userData = JSON.parse(stored);
+        return User.fromJson(userData);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private loadViewedUser(): User | null {
+    const stored = sessionStorage.getItem('viewedUser');
+    if (stored) {
+      try {
+        const userData = JSON.parse(stored);
+        return User.fromJson(userData);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private loadFromStorage<T>(key: string, defaultValue: T): T {
+    const stored = sessionStorage.getItem(key);
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return defaultValue;
+      }
+    }
+    return defaultValue;
+  }
 
   getUser(id: number): Observable<User | null> {
     return this.http.get<IUser>(this.BackEndURL + id).pipe(
@@ -31,6 +69,7 @@ export class UserService {
       tap((userData: IUser) => {
         const newUser: User = User.fromJson(userData);
         this.loggedInUser.set(newUser);
+        sessionStorage.setItem('loggedInUser', JSON.stringify(userData));
       }),
       map((userData: IUser) => this.loggedInUser())
     );
@@ -41,6 +80,7 @@ export class UserService {
       tap((userData: IUser) => {
         const loggedUser: User = User.fromJson(userData);
         this.loggedInUser.set(loggedUser);
+        sessionStorage.setItem('loggedInUser', JSON.stringify(userData));
       }),
       map((userData: IUser) => this.loggedInUser())
     );
@@ -68,6 +108,7 @@ export class UserService {
     return this.http.get<ISet[]>(this.BackEndURL + this.loggedInUser()!.id + '/savedSets').pipe(
       tap((setsData: ISet[]) => {
         this.savedSetsCache.set(setsData);
+        sessionStorage.setItem('savedSetsCache', JSON.stringify(setsData));
       }),
       map((setsData: ISet[]) => setsData)
     );
@@ -85,6 +126,7 @@ export class UserService {
     return this.http.get<ISet[]>(this.BackEndURL + this.loggedInUser()!.id + '/createdSets').pipe(
       tap((setsData: ISet[]) => {
         this.createdSetsCache.set(setsData);
+        sessionStorage.setItem('createdSetsCache', JSON.stringify(setsData));
       }),
       map((setsData: ISet[]) => setsData)
     );
@@ -99,6 +141,7 @@ export class UserService {
       tap((userData: IUser) => {
         const user = User.fromJson(userData);
         this.viewedUser.set(user);
+        sessionStorage.setItem('viewedUser', JSON.stringify(userData));
       }),
       map((userData: IUser) => User.fromJson(userData))
     );
@@ -112,6 +155,7 @@ export class UserService {
     return this.http.get<ISet[]>(this.BackEndURL + userId + '/publicSets').pipe(
       tap((setsData: ISet[]) => {
         this.viewedUserPublicSetsCache.set(setsData);
+        sessionStorage.setItem('viewedUserPublicSetsCache', JSON.stringify(setsData));
       }),
       map((setsData: ISet[]) => setsData)
     );
@@ -120,6 +164,8 @@ export class UserService {
   clearViewedUser(): void {
     this.viewedUser.set(null);
     this.viewedUserPublicSetsCache.set([]);
+    sessionStorage.removeItem('viewedUser');
+    sessionStorage.removeItem('viewedUserPublicSetsCache');
   }
 
   logout(): Observable<number | null> {
@@ -129,6 +175,9 @@ export class UserService {
         this.savedSetsCache.set([]);
         this.createdSetsCache.set([]);
         this.clearViewedUser();
+        sessionStorage.removeItem('loggedInUser');
+        sessionStorage.removeItem('savedSetsCache');
+        sessionStorage.removeItem('createdSetsCache');
       }));
   }
 }

@@ -45,7 +45,7 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   redirectToSetModificationPage(): void {
-    this.setService.currentSet.set(null);
+    this.setService.setCurrentSet(null);
     this.router.navigate(['set-modification-page']);
   }
 
@@ -53,7 +53,7 @@ export class HomePage implements OnInit, OnDestroy {
     const loadSet: Set = Set.fromJson(this.popularSets()[index].set);
     this.subscriptions.push(loadSet.loadTags(this.setService).subscribe());
     this.subscriptions.push(loadSet.loadQuestions(this.setService).subscribe());
-    this.setService.currentSet.set(loadSet);
+    this.setService.setCurrentSet(loadSet);
     this.router.navigate(['set-page'])
   }
 
@@ -61,7 +61,7 @@ export class HomePage implements OnInit, OnDestroy {
     const loadSet: Set = Set.fromJson(this.savedSets()[index].set);
     this.subscriptions.push(loadSet.loadTags(this.setService).subscribe());
     this.subscriptions.push(loadSet.loadQuestions(this.setService).subscribe());
-    this.setService.currentSet.set(loadSet);
+    this.setService.setCurrentSet(loadSet);
     this.router.navigate(['set-page'])
   }
 
@@ -69,7 +69,7 @@ export class HomePage implements OnInit, OnDestroy {
     const loadSet: Set = Set.fromJson(this.createdSets()[index]);
     this.subscriptions.push(loadSet.loadTags(this.setService).subscribe());
     this.subscriptions.push(loadSet.loadQuestions(this.setService).subscribe());
-    this.setService.currentSet.set(loadSet);
+    this.setService.setCurrentSet(loadSet);
     this.router.navigate(['set-page'])
   }
 
