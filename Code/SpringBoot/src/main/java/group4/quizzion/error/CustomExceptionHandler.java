@@ -16,7 +16,7 @@ public class CustomExceptionHandler {
     }
 
     @ExceptionHandler({UserNotFoundException.class, QuestionSetNotFound.class,
-            AuthenticationException.class, TagNotFoundException.class})
+            QuestionNotFoundException.class, TagNotFoundException.class})
     public ResponseEntity<ApiError> handleNotFoundException(Exception e) {
         return createErrorResponse(e, HttpStatus.NOT_FOUND);
     }
