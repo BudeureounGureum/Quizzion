@@ -123,6 +123,12 @@ public class QuestionSetService {
                 .stream().map(QuestionSetDTO::new).toList();
     }
 
+
+    public List<QuestionSetDTO> searchPublicQuestionSetsByTitle(String title) {
+        return questionSetRepo.findByIsPublicTrueAndTitleContains(title)
+                .stream().map(QuestionSetDTO::new).toList();
+    }
+
     public List<QuestionSetDTO> searchPublicQuestionSetsByTitleAndTags(String title, List<Long> tagIds) {
         return questionSetRepo.searchPublicSetWithNameContainingAndWithAllTags(title, tagIds)
                 .stream().map(QuestionSetDTO::new).toList();
