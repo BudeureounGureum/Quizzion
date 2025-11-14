@@ -34,10 +34,11 @@ public class QuestionSet extends BaseEntity {
 
     public QuestionSet() {}
 
-    public QuestionSet(String title, String lesson, Boolean isPublic, User creator) {
+    public QuestionSet(String title, String lesson, Boolean isPublic, Long views, User creator) {
         this.title = title;
         this.lesson = lesson;
         this.isPublic = isPublic;
+        this.views = views;
         this.creator = creator;
     }
 
