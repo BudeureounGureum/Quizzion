@@ -21,7 +21,8 @@ public class DataInitialiser {
                     new User("BudeureounGureum", "I<3Korea", "poelover@protonmail.com"),
                     new User("Dark_Vador_66", "301st2theTop", "anakin.skywalker@jedi.com"),
                     new User("Garfield", "KilogramLasagni", "luna.l)"),
-                    new User("FrodoBaggins", "1Ring2RuleThemAll!", "fbaggins@shire.com")
+                    new User("FrodoBaggins", "1Ring2RuleThemAll!", "fbaggins@shire.com"),
+                    new User("StéphaneBern", "MonaLisa", "stephane@histoire.com")
             );
             users = userRepository.saveAll(users);
 
@@ -131,6 +132,28 @@ public class DataInitialiser {
 
             var set6 = new QuestionSet("Set test vide", "", true, 1L, users.getFirst());
             questionSetRepository.save(set6);
+
+            var set7 = new QuestionSet("Capitales du monde", "geographie-capitale.pdf", true, 148L, users.get(5));
+            set5.addTag(tags.get(6));
+            set5.addTag(tags.get(12));
+            set5.getUsersSave().addAll(users);
+            var questions7 = List.of(
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de la France ?", "Paris", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Italie ?", "Rome", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Australie ?", "Canberra", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale du Japon ?", "Tokyo", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale du Brésil ?", "Brasília", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Allemagne ?", "Berlin", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Inde ?", "New Delhi", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Égypte ?", "Le Caire", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale du Canada ?", "Ottawa", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de l'Afrique du Sud ?", "Pretoria", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de la Russie ?", "Moscou", set7),
+                    new Question(QuestionType.TEXT, "Quelle est la capitale de la Chine ?", "Pékin", set7)
+            );
+            set7.getQuestions().addAll(questions7);
+            set7 = questionSetRepository.save(set7);
+            questionRepository.saveAll(questions7);
         };
     }
 }
