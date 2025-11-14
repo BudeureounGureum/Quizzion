@@ -46,12 +46,15 @@ export class SavedSetsPage implements OnInit, OnDestroy {
 
     const sub: Subscription = this.userService.getUserSavedSets().pipe(
       switchMap((sets: ISet[]) => {
-        if (sets.length === 0) {
+        // Filter out sets without a valid creatorID
+        const validSets = sets.filter(set => set.idCreator != null);
+        
+        if (validSets.length === 0) {
           return of([]);
         }
 
-        const usernameRequests = sets.map(set => 
-          this.userService.getUser(set.creatorID).pipe(
+        const usernameRequests = validSets.map(set => 
+          this.userService.getUser(set.idCreator).pipe(
             map(userData => ({
               set: set,
               creatorUsername: userData?.username() || 'Unknown'

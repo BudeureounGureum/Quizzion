@@ -17,6 +17,13 @@ export class Tag {
     return this.name_;
   }
 
+  public toJson(): ITag {
+    return {
+      id: this.id_,
+      name: this.name_
+    };
+  }
+
   public static fromJson(tagData: ITag): Tag {
     const tag = new Tag({
       id: tagData.id,

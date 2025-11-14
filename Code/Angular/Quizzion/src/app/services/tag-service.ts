@@ -9,7 +9,7 @@ import { ISet } from '../interfaces/set-interface';
   providedIn: 'root',
 })
 export class TagService {
-  private readonly BackEndURL = 'http://localhost:8090/api/tag/';
+  private readonly BackEndURL = 'http://localhost:8090/api/tag';
   private readonly http = inject(HttpClient);
 
   availableTags = signal<Tag[]>(this.loadAvailableTags());
@@ -28,7 +28,7 @@ export class TagService {
   }
 
   searchSetsWithTag(tagID: number): Observable<ISet[] | null> {
-    return this.http.get<ISet[]>(this.BackEndURL + tagID + '/questionsets').pipe(
+    return this.http.get<ISet[]>(this.BackEndURL + '/' + tagID + '/questionsets').pipe(
       map((tagsData: ISet[]) => tagsData)
     );
   }

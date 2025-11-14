@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router} from '@angular/router';
 import { SetService } from '../../services/set-service';
-import { IQuestion } from '../../interfaces/question-interface';
+import { Question } from '../../models/question';
 
 @Component({
   selector: 'app-flashcard-game-page',
@@ -22,7 +22,7 @@ export class FlashcardGamePage {
   // .asReadOnly means no .set / .update
   private readonly router = inject(Router);
   private readonly setService = inject(SetService);
-  private readonly cards: IQuestion[] = this.setService.currentSet()!.questions();
+  private readonly cards: Question[] = this.setService.currentSet()!.questions();
   private readonly _index = signal<number>(1);
   readonly index = this._index.asReadonly();
   private readonly isShowingQuestion = signal<boolean>(true);

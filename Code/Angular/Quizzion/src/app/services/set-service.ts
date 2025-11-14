@@ -22,6 +22,7 @@ export class SetService {
         const setData = JSON.parse(stored);
         return Set.fromJson(setData);
       } catch {
+        console.warn('Failed to parse currentSet from sessionStorage');
         return null;
       }
     }
@@ -40,6 +41,7 @@ export class SetService {
     return defaultValue;
   }
 
+
   postSet(setData: ISet): Observable<Set | null> {
     return this.http.post<ISet>(this.BackEndURL + 'add', setData).pipe(
       map((data: ISet) => Set.fromJson(data))
@@ -49,8 +51,17 @@ export class SetService {
   updateSet(setData: ISet): Observable<Set | null> {
     return this.http.put<ISet>(this.BackEndURL + 'update', setData).pipe(
       tap((data: ISet) => {
-        this.currentSet.set(Set.fromJson(data));
-        sessionStorage.setItem('currentSet', JSON.stringify(data));
+        const currentSet = this.currentSet();
+        const updatedSet = Set.fromJson(data);
+        
+        // Preserve tags and questions from the current set if they exist
+        if (currentSet) {
+          updatedSet.tags.set(currentSet.tags());
+          updatedSet.questions.set(currentSet.questions());
+        }
+        
+        this.currentSet.set(updatedSet);
+        sessionStorage.setItem('currentSet', JSON.stringify(updatedSet.toJson()));
       }),
       map((data: ISet) => this.currentSet())
     );
@@ -78,6 +89,7 @@ export class SetService {
   }
 
   addQuestion(questionID: number): Observable<ISet | null> {
+    console.log('Adding question with ID:', questionID, 'to set ID:', this.currentSet()?.id);
     return this.http.patch<ISet>(this.BackEndURL + this.currentSet()?.id + '/addquestion/' + questionID, {});
   }
 
@@ -91,6 +103,20 @@ export class SetService {
 
   getTags(setID: number): Observable<ITag[]> {
     return this.http.get<ITag[]>(this.BackEndURL + setID + '/tags');
+  }
+
+  getQuestions(setID: number): Observable<any[]> {
+    return this.http.get(this.BackEndURL + setID + '/getquestions', { responseType: 'text' }).pipe(
+      map((response: string) => {
+        try {
+          return JSON.parse(response);
+        } catch (error) {
+          console.error('Error parsing questions response:', error);
+          console.log('Raw response:', response);
+          throw error;
+        }
+      })
+    );
   }
 
   getPopularSets(forceRefresh: boolean = false): Observable<ISet[]> {
@@ -114,7 +140,10 @@ export class SetService {
   setCurrentSet(set: Set | null): void {
     this.currentSet.set(set);
     if (set) {
-      sessionStorage.setItem('currentSet', JSON.stringify(set));
+      // Convert Set instance to ISet plain object for storage (includes tags and questions)
+      const setData = set.toJson();
+      console.log('Storing currentSet to sessionStorage:', setData);
+      sessionStorage.setItem('currentSet', JSON.stringify(setData));
     } else {
       sessionStorage.removeItem('currentSet');
     }

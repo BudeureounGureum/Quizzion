@@ -38,7 +38,7 @@ export class ExamGamePage implements OnInit, OnDestroy {
     answer: ['', [Validators.required]]
   });
 
-  private loadedSet: Set = Set.fromJson(this.setService.currentSet()!);
+  private loadedSet = this.setService.currentSet()!;
 
   // private loadedSet: Set = Set.fromJson({
   //     title: 'Sample Set',
@@ -150,7 +150,9 @@ export class ExamGamePage implements OnInit, OnDestroy {
   }
 
   exitQuiz() {
-    this.router.navigate(['set-page']);
+    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigate(['/set-page']);
+    });
   }
 
   ngOnDestroy(): void {

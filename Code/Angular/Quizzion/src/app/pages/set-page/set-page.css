@@ -6,24 +6,23 @@
 }
 
 .header {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 2rem;
   margin-bottom: 1.5rem;
-  position: relative;
+  flex-wrap: wrap;
 }
 
 .creator-info {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  position: absolute;
-  left: 50%;
-  transform: translateX(calc(-100% - 5rem));
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 20px;
   transition: background-color 0.2s ease;
+  flex-shrink: 0;
 }
 
 .creator-info:hover {
@@ -61,7 +60,8 @@
   color: #333;
   margin: 0;
   text-align: center;
-  justify-self: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .bottom-bar {

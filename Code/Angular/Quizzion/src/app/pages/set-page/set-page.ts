@@ -38,11 +38,11 @@ export class SetPage implements OnInit, OnDestroy {
   //     isPublic: true,
   //     creatorID: 1,
   // }));
-  readonly creatorName = signal<string>('User 1');
+  readonly creatorName = signal<string>('');
   readonly flippedCards = signal<boolean[]>([]);
   readonly tags = signal<string[]>([]);
-  readonly views = signal<number>(200);
-  readonly saves = signal<number>(50);
+  readonly views = signal<number>(this.setService.currentSet()?.views || 0);
+  readonly saves = signal<number>(this.setService.currentSet()?.saves || 0);
   readonly isSaved = signal<boolean>(false);
   readonly isSaving = signal<boolean>(false);
   private wasSaved: boolean = false;
@@ -54,9 +54,46 @@ export class SetPage implements OnInit, OnDestroy {
     );
 
     const currentSet = this.setService.currentSet();
+    console.log('Current set:', currentSet);
+    console.log('Questions count:', currentSet?.questions().length);
+    console.log('Tags count:', currentSet?.tags().length);
 
     if (currentSet) {
+      // Update views and saves from current set
+      this.views.set(currentSet.views);
+      this.saves.set(currentSet.saves);
+      
       this.checkIfSaved();
+      this.loadCreatorName();
+      this.loadTags();
+      
+      // Load questions and tags if they weren't loaded from sessionStorage
+      if (currentSet.questions().length === 0) {
+        this.subs.push(
+          currentSet.loadQuestions(this.setService).subscribe({
+            next: () => {
+              console.log('Questions loaded:', currentSet.questions().length);
+              this.flippedCards.set(Array(currentSet.questions().length).fill(false));
+            },
+            error: (err: Error) => console.error('Error loading questions:', err)
+          })
+        );
+      } else {
+        // Questions already loaded, initialize flipped cards
+        this.flippedCards.set(Array(currentSet.questions().length).fill(false));
+      }
+      
+      if (currentSet.tags().length === 0) {
+        this.subs.push(
+          currentSet.loadTags(this.setService).subscribe({
+            next: () => {
+              console.log('Tags loaded:', currentSet.tags().length);
+              this.loadTags();
+            },
+            error: (err: Error) => console.error('Error loading tags:', err)
+          })
+        );
+      }
     } // else {
     //  No set selected, use sample data
     //   this.loadeddSet().questions.set([
@@ -71,8 +108,6 @@ export class SetPage implements OnInit, OnDestroy {
     //   ]);
     // }
     
-    this.flippedCards.set(Array(this.setService.currentSet()?.questions().length).fill(false));
-    
     // this.tags.set(['Flashcards', 'Evaluation', 'Memory', 'Rain', 'abc', '123', 'Test', 'Angular', 'MoreTags', 'Extra', 'Sample', 'NotEnoughTags', 'Additional', 'Demo', 'LastOne', 'LastLastOne']);
 
     this.incrementViewsIfNotCreator();
@@ -86,18 +121,19 @@ export class SetPage implements OnInit, OnDestroy {
     const loadedSetID = this.loadedSet?.id;
 
     this.subs.push(
-      this.userService.getUserSavedSets().subscribe({
+      this.userService.getUserSavedSets(true).subscribe({
         next: (sets) => {
           const isSaved = sets.some(set => set.id === loadedSetID);
           this.isSaved.set(isSaved);
+          this.wasSaved = isSaved;
         },
         error: (err) => {
           console.error("Erreur lors de la verification de l'enregistrement:", err);
           this.isSaved.set(false);
+          this.wasSaved = false;
         }
       })
     );
-    this.wasSaved = this.isSaved();
   }
 
   get setTitle(): string {
@@ -105,7 +141,7 @@ export class SetPage implements OnInit, OnDestroy {
   }
 
   get isUserCreator(): boolean {
-    return this.userService.loggedInUser()?.id === this.loadedSet.creatorID;
+    return this.userService.loggedInUser()?.id === this.loadedSet.idCreator;
   }
 
   get hasPdf(): boolean {
@@ -146,7 +182,7 @@ export class SetPage implements OnInit, OnDestroy {
   }
 
   navigateToCreatorProfile(): void {
-    const creatorId = this.loadedSet.creatorID;
+    const creatorId = this.loadedSet.idCreator;
     const loggedInUserId = this.userService.loggedInUser()?.id;
     
     if (creatorId === loggedInUserId) {
@@ -198,7 +234,32 @@ export class SetPage implements OnInit, OnDestroy {
     changeSave? this.subs.push(changeSave): null;
   }
 
+  private loadCreatorName(): void {
+    const creatorId = this.loadedSet.idCreator;
+    this.subs.push(
+      this.userService.getUser(creatorId).subscribe({
+        next: (user) => {
+          this.creatorName.set(user?.username() || 'Unknown');
+        },
+        error: (err) => {
+          console.error('Erreur lors du chargement du créateur:', err);
+          this.creatorName.set('Unknown');
+        }
+      })
+    );
+  }
+
+  private loadTags(): void {
+    const tagNames = this.loadedSet.tags().map(tag => tag.name);
+    this.tags.set(tagNames);
+  }
+
   modifySet(): void {
+    // Check if user is the creator before allowing modification
+    if (!this.isUserCreator) {
+      console.error('Unauthorized: Only the creator can modify this set');
+      return;
+    }
     this.onLeave();
     this.router.navigate(['set-modification-page']);
   }
@@ -206,20 +267,55 @@ export class SetPage implements OnInit, OnDestroy {
   saveSet(): void {
     if (this.isSaving()) return;
 
+    console.log('Save button clicked. Current state:', this.isSaved());
+    console.log('Was saved:', this.wasSaved);
     this.isSaving.set(true);
     const newSavedState = !this.isSaved();
+    console.log('New state will be:', newSavedState);
+    console.log('Set ID:', this.loadedSet.id);
     
     setTimeout(() => {
-      this.isSaved.set(newSavedState);
-      if (newSavedState) {
-        this.saves.update(s => s + 1);
-      } else {
-        this.saves.update(s => Math.max(0, s - 1));
-      }
+      const apiCall = newSavedState 
+        ? this.userService.saveSet(this.loadedSet.id)
+        : this.userService.removeSet(this.loadedSet.id);
       
-      setTimeout(() => {
-        this.isSaving.set(false);
-      }, 500);
+      console.log('Making API call:', newSavedState ? 'saveSet' : 'removeSet');
+      
+      this.subs.push(
+        apiCall.subscribe({
+          next: () => {
+            console.log('Save/unsave successful, new state:', newSavedState);
+            this.isSaved.set(newSavedState);
+            this.wasSaved = newSavedState;
+            console.log('Updated isSaved signal to:', this.isSaved());
+            console.log('Updated wasSaved to:', this.wasSaved);
+            
+            if (newSavedState) {
+              this.saves.update(s => s + 1);
+            } else {
+              this.saves.update(s => Math.max(0, s - 1));
+            }
+            
+            // Refresh saved sets cache to update home page
+            this.subs.push(
+              this.userService.refreshSavedSets().subscribe({
+                next: () => console.log('Saved sets cache refreshed'),
+                error: (err) => console.error('Error refreshing saved sets:', err)
+              })
+            );
+          },
+          error: (err) => {
+            console.error('Error saving/removing set:', err);
+            this.isSaving.set(false);
+          },
+          complete: () => {
+            console.log('API call completed');
+            setTimeout(() => {
+              this.isSaving.set(false);
+            }, 500);
+          }
+        })
+      );
     }, 300);
   }
 

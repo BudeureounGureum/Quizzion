@@ -10,9 +10,17 @@ export class Question {
 
   constructor(questionData: IQuestion) {
     this.id_ = questionData.id? questionData.id : -1;
-    this.questionType_ = questionData.questionType;
+    this.questionType_ = this.normalizeQuestionType(questionData.questionType);
     this.wording_ = questionData.wording;
     this.answer_ = questionData.answer;
+  }
+
+  /**
+   * Convert string question type to number for internal use
+   * "TEXT" -> 0, "IMAGE" -> 1
+   */
+  private normalizeQuestionType(type: string): number {
+    return type === 'TEXT' ? 0 : 1;
   }
 
   static fromJson(questionData: IQuestion): Question {
@@ -40,6 +48,19 @@ export class Question {
 
   public get answer(): string {
     return this.answer_;
+  }
+
+  /**
+   * Convert question back to string format for backend
+   * 0 -> "TEXT", 1 -> "IMAGE"
+   */
+  public toJson(): IQuestion {
+    return {
+      id: this.id_,
+      questionType: this.questionType_ === 0 ? 'TEXT' : 'IMAGE',
+      wording: this.wording_,
+      answer: this.answer_
+    };
   }
 
 }

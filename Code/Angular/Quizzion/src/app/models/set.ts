@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { tap } from 'rxjs';
 import { Question } from './question';
 import { Tag } from './tag';
 import { ISet } from '../interfaces/set-interface';
@@ -8,7 +9,7 @@ export class Set {
   private title_: string;
   private lessonPath_: string;
   private isPublic_: boolean;
-  private readonly creatorID_: number;
+  private readonly idCreator_: number;
   private views_: number;
   private saves_: number;
   readonly tags = signal<Tag[]>([]);
@@ -19,7 +20,7 @@ export class Set {
     this.title_ = setData.title;
     this.lessonPath_ = setData.lessonPath? setData.lessonPath : '';
     this.isPublic_ = setData.isPublic;
-    this.creatorID_ = setData.creatorID;
+    this.idCreator_ = setData.idCreator;
     this.views_ = setData.views? setData.views : 0;
     this.saves_ = setData.saves? setData.saves : 0;
   }
@@ -40,8 +41,8 @@ export class Set {
     return this.isPublic_;
   }
 
-  public get creatorID(): number {
-    return this.creatorID_;
+  public get idCreator(): number {
+    return this.idCreator_;
   }
 
   public get views(): number {
@@ -60,27 +61,43 @@ export class Set {
   public loadTags(setService: any) {
     if (this.id_ === -1) return;
     
-    return setService.getTags(this.id_).subscribe({
-      next: (data: any[]) => {
+    return setService.getTags(this.id_).pipe(
+      tap((data: any[]) => {
         this.tags.set(data.map((tag: any) => Tag.fromJson(tag)));
-      },
-      error: (error: any) => { 
-        console.error('Erreur lors de la récupération des tags:', error); 
-      }
-    });
+      })
+    );
   }
 
   public loadQuestions(setService: any) {
     if (this.id_ === -1) return;
     
-    return setService.getQuestions(this.id_).subscribe({
-      next: (data: any[]) => {
+    return setService.getQuestions(this.id_).pipe(
+      tap((data: any[]) => {
+        console.log(`Loading questions for set ${this.id_}, received:`, data);
         this.questions.set(data.map((question: any) => Question.fromJson(question)));
-      },
-      error: (error: any) => { 
-        console.error('Erreur lors de la récupération des questions:', error); 
-      }
-    });
+        console.log(`Questions array now has ${this.questions().length} items`);
+      })
+    );
+  }
+
+  /**
+   * Convert this Set instance to a plain ISet object for serialization
+   */
+  public toJson(): ISet {
+    return {
+      id: this.id_,
+      title: this.title_,
+      lessonPath: this.lessonPath_,
+      isPublic: this.isPublic_,
+      idCreator: this.idCreator_,
+      views: this.views_,
+      saves: this.saves_,
+      tags: this.tags().map(tag => ({
+        id: tag.id,
+        name: tag.name
+      })),
+      questions: this.questions().map(question => question.toJson())
+    };
   }
 
   public static fromJson(setData: ISet): Set {
@@ -90,11 +107,22 @@ export class Set {
       title: setData.title,
       lessonPath: setData.lessonPath,
       isPublic: setData.isPublic,
-      creatorID: setData.creatorID,
+      idCreator: setData.idCreator,
       views: setData.views,
       saves: setData.saves,
       }
     );
+    
+    // Restore tags if they exist
+    if (setData.tags && setData.tags.length > 0) {
+      set.tags.set(setData.tags.map(tagData => Tag.fromJson(tagData)));
+    }
+    
+    // Restore questions if they exist
+    if (setData.questions && setData.questions.length > 0) {
+      set.questions.set(setData.questions.map(questionData => Question.fromJson(questionData)));
+    }
+    
     return set;
   }
 }

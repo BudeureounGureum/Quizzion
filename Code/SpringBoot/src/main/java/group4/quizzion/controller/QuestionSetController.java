@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -102,7 +103,7 @@ public class QuestionSetController {
     }
 
     @GetMapping("/search={title}")
-    public ResponseEntity<List<QuestionSetDTO>> searchPublicQuestionSetsByTitle(@PathVariable String title, @RequestBody List<Long> tagIds) {
-        return ResponseEntity.ok(questionSetService.searchPublicQuestionSetsByTitleAndTags(title, tagIds));
+    public ResponseEntity<List<QuestionSetDTO>> searchPublicQuestionSetsByTitle(@PathVariable String title) {
+        return ResponseEntity.ok(questionSetService.searchPublicQuestionSetsByTitleAndTags(title, new ArrayList<>()));
     }
 }

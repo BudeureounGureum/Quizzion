@@ -33,7 +33,7 @@ export class NavigationBanner implements OnInit {
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
   private readonly tagService = inject(TagService);
-  private userSubscription: Subscription | null = null;
+  private subscription: Subscription | null = null;
 
   searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
@@ -74,12 +74,13 @@ export class NavigationBanner implements OnInit {
   }
 
   ngOnInit(): void {
-    this.tagService.getAvailableTags().subscribe({
+    let tagSubscription: Subscription = this.tagService.getAvailableTags().subscribe({
       next: (tags: Tag[]) => {
         this.availableTags.set(tags);
       },
-      error: (err: Error) => {console.error('Erreur lors du chargement des tags:', err); this.availableTags.set([Tag.fromJson({id: 1, name: "Voiture"}), Tag.fromJson({id: 2, name: "Voiture"}), Tag.fromJson({id: 3, name: "Voiture"}), Tag.fromJson({id: 5, name: "Voiture"})]); }
+      error: (err: Error) => {console.error('Erreur lors du chargement des tags:', err);}
     });
+    this.subscription = tagSubscription;
   }
 
   toggleTag(tagId: number, event: MouseEvent): void {
@@ -175,8 +176,8 @@ export class NavigationBanner implements OnInit {
   }
 
   ngOnDestroy(): void {
-    if (this.userSubscription) {
-      this.userSubscription.unsubscribe();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
     }
   }
 }

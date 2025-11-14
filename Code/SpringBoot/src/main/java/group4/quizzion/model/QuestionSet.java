@@ -43,7 +43,7 @@ public class QuestionSet extends BaseEntity {
     }
 
     public QuestionSet(QuestionSetDTO questionSetDTO) {
-        this.id = questionSetDTO.getId();
+        //this.id = questionSetDTO.getId();
         this.title = questionSetDTO.getTitle();
         this.lesson = questionSetDTO.getLesson();
         this.isPublic = questionSetDTO.isPublic();

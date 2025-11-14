@@ -2,5 +2,5 @@
 export interface ITag {
     readonly id?: number;
     readonly name: string;
-    readonly taggedSets?: number;
+    readonly taggedSets?: string;
 }

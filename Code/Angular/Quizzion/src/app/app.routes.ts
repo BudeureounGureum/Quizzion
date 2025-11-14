@@ -46,7 +46,7 @@ export const routes: Routes = [{
 }, {
     path: 'set-modification-page',
     component: SetModificationPage,
-    canActivate: [isSetLoadedGuard, isUserIdentifiedGuard]
+    canActivate: [isUserIdentifiedGuard]
 }, {
     path: 'memory-game-page',
     component: MemoryGamePage,

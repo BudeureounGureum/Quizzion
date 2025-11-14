@@ -110,8 +110,12 @@ export class SearchPage implements OnInit {
   }
 
   private searchSets(query: string): void {
-    this.setService.searchSets(query).subscribe({
+    console.log('Searching with query:', query);
+    // TODO: Re-enable tag filtering when backend API is fixed
+    // console.log('Selected tags:', this.selectedTags());
+    this.setService.searchSets(query /* , this.selectedTags() */).subscribe({
       next: (sets: ISet[] | null) => {
+        console.log('Search results:', sets);
         if (sets) {
           this.searchedSets.set(sets.map(s => Set.fromJson(s)));
         } else {
@@ -119,8 +123,9 @@ export class SearchPage implements OnInit {
         }
         this.isLoading.set(false);
       },
-      error: (err: Error) => {
+      error: (err: any) => {
         console.error('Error searching sets:', err);
+        console.error('Error details:', err.error);
         this.isLoading.set(false);
       }
     });

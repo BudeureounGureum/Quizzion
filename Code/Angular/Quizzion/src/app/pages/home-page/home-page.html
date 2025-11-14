@@ -98,7 +98,7 @@
             } @else {
                 @for(set of createdSets(); track set.id; let idx = $index) {
                     <div class="setDisplay" (click)="redirectToCreatedSetPage(idx)">
-                        <p>{{set.title}}</p>
+                        <p class="set-title">{{set.title}}</p>
                     </div>
                 }
                 <div class="newSet" (click)="redirectToSetModificationPage()">

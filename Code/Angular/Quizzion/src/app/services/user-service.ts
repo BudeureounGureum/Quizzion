@@ -87,7 +87,7 @@ export class UserService {
   }
 
   saveSet(setID: number): Observable<ISet | null> {
-    return this.http.patch<ISet>(this.BackEndURL + this.loggedInUser()!.id + '/addSaveSet/' + setID, {});
+    return this.http.patch<ISet>(this.BackEndURL + this.loggedInUser()!.id + '/addSavedSet/' + setID, {});
   }
 
   removeSet(setID: number): Observable<ISet | null> {
@@ -168,8 +168,8 @@ export class UserService {
     sessionStorage.removeItem('viewedUserPublicSetsCache');
   }
 
-  logout(): Observable<number | null> {
-    return this.http.post<number>('http://localhost:8090/api/auth/logout', {}).pipe(
+  logout(): Observable<string | null> {
+    return this.http.post('http://localhost:8090/api/auth/logout', {}, { responseType: 'text' }).pipe(
       tap(() => {
         this.loggedInUser.set(null);
         this.savedSetsCache.set([]);

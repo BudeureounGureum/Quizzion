@@ -1,5 +1,6 @@
 package group4.quizzion.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
 
@@ -11,6 +12,7 @@ public class Tag extends BaseEntity {
 
     private String name;
 
+    @JsonIgnore
     @ManyToMany(mappedBy = "tags")
     private Set<QuestionSet> taggedQuestionSets = new HashSet<>();
 

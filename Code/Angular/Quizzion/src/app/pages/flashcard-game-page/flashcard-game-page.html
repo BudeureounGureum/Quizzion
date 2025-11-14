@@ -7,7 +7,7 @@
             <div [class]="flashcardGroupClass()">
                 <div class="flashcard" [class]="questionState()">
                     @if(questionType()===1){
-                        <img [src]="questionImageUrl()" alt="Question Image" class="question-image">
+                        <img [src]="questionCardText()" alt="Question Image" class="question-image">
                     } @else {
                         <span class="flashcard-text">{{questionCardText()}}</span>
                     }

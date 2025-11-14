@@ -40,7 +40,7 @@ export class HomePage implements OnInit, OnDestroy {
     this.loadCreatedSets();
   }
 
-  private get user(): User | null {
+  get user(): User | null {
     return this.userService.loggedInUser();
   }
 
@@ -79,14 +79,17 @@ export class HomePage implements OnInit, OnDestroy {
     const sub: Subscription = this.userService.getUserSavedSets().pipe(
       // switchMap allows us to switch from one Observable to another
       switchMap((sets: ISet[]) => {
-        if (sets.length === 0) {
+        // Filter out sets without a valid creatorID
+        const validSets = sets.filter(set => set.idCreator != null);
+        
+        if (validSets.length === 0) {
           return of([]);
         }
 
         // Create an array of Observables, one for each creator
         // forkJoin waits for ALL Observables to complete, then emits all results
-        const usernameRequests = sets.map(set => 
-          this.userService.getUser(set.creatorID).pipe(
+        const usernameRequests = validSets.map(set => 
+          this.userService.getUser(set.idCreator).pipe(
             map(userData => ({
               set: set,
               creatorUsername: userData?.username() || 'Unknown'
@@ -121,12 +124,15 @@ export class HomePage implements OnInit, OnDestroy {
 
     const sub: Subscription = this.setService.getPopularSets().pipe(
       switchMap((sets: ISet[]) => {
-        if (sets.length === 0) {
+        // Filter out sets without a valid creatorID
+        const validSets = sets.filter(set => set.idCreator != null);
+        
+        if (validSets.length === 0) {
           return of([]);
         }
 
-        const usernameRequests = sets.map(set => 
-          this.userService.getUser(set.creatorID).pipe(
+        const usernameRequests = validSets.map(set => 
+          this.userService.getUser(set.idCreator).pipe(
             map(userData => ({
               set: set,
               creatorUsername: userData?.username() || 'Unknown'
@@ -144,7 +150,7 @@ export class HomePage implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Erreur lors du chargement des sets populaires:', err);
         this.popularSetsLoading.set(false);
-        this.loadPopularSets();
+        this.popularSets.set([]);
       }
     });
     
@@ -164,8 +170,9 @@ export class HomePage implements OnInit, OnDestroy {
         this.createdSetsLoading.set(false);
       },
       error: (err) => {
+        console.error('Erreur lors du chargement des sets créés:', err);
         this.createdSetsLoading.set(false);
-        this.loadCreatedSets();
+        this.createdSets.set([]);
       }
     });
     this.subscriptions.push(sub);

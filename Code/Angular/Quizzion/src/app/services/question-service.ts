@@ -12,7 +12,14 @@ export class QuestionService {
   private readonly http = inject(HttpClient);
   
   postQuestion(questionData: IQuestion): Observable<Question | null> {
-    return this.http.post<Question>(this.backEndURL + '/api/question/add', questionData).pipe(
+    console.log('Posting question with data:', questionData);
+    return this.http.post<IQuestion>(this.backEndURL + '/api/question/add', questionData).pipe(
+      map((data: IQuestion) => Question.fromJson(data))
+    );
+  }
+
+  updateQuestion(questionData: IQuestion): Observable<Question | null> {
+    return this.http.put<IQuestion>(this.backEndURL + '/api/question/update', questionData).pipe(
       map((data: IQuestion) => Question.fromJson(data))
     );
   }

@@ -24,11 +24,14 @@ import { Question } from '../../models/question';
 import { UserService } from '../../services/user-service';
 
 /*
-  QuestionDisplay extends IQuestion to add temporary UI state
   - imagePreview: Base64 preview for image questions (for display only)
   - isRemoving: Triggers CSS removal animation before deletion
   */
-interface QuestionDisplay extends IQuestion {
+interface QuestionDisplay {
+  readonly id?: number;
+  readonly questionType: number;
+  readonly wording: string;
+  readonly answer: string;
   imagePreview?: string;
   isRemoving?: boolean;
 }
@@ -75,9 +78,11 @@ export class SetModificationPage implements OnInit {
   
   // Store original data for cancel functionality in modification mode
   private originalSetData: Set | null = null;
+  private originalQuestionsMap = new Map<number, QuestionDisplay>();
   
-  // Track new questions (without backend IDs yet) and deleted question IDs
+  // Track new questions (without backend IDs yet), modified questions, and deleted question IDs
   private newQuestionsIndices = signal<number[]>([]);
+  private modifiedQuestionIds = signal<number[]>([]);
   private deletedQuestionIds = signal<number[]>([]);
   private newQuestionIdCounter = -1;
   
@@ -95,7 +100,7 @@ export class SetModificationPage implements OnInit {
 
   // Computed property for form validation based on question type
   get isQuestionFormValid(): boolean {
-    const questionType = this.questionDialogForm.get('questionType')?.value;
+    const questionType = this.questionDialogForm.get('questionType')?.value ?? 0;
     const answer = this.questionDialogForm.get('answer')?.value;
     
     if (!answer || answer.trim() === '') {
@@ -105,19 +110,25 @@ export class SetModificationPage implements OnInit {
     if (questionType === 0) {
       const wording = this.questionDialogForm.get('wording')?.value;
       return !!(wording && wording.trim() !== '');
-    } else {
+    } else if (questionType === 1) {
       const imagePath = this.questionDialogForm.get('imagePath')?.value;
       return !!(imagePath && imagePath.trim() !== '');
     }
+    
+    return false;
   }
 
   get tags() {
     return this.formGroup.get('tags') as FormArray;
   }
 
+  private questionTypeToString(type: number): string {
+    return type === 0 ? 'TEXT' : 'IMAGE';
+  }
+
   ngOnInit() {
     this.subs.push(this.tagService.getAvailableTags().subscribe({
-      next: (tags) => {this.availableTags = tags;},
+      next: (tags: Tag[]) => {this.availableTags = tags;},
       error: (err) => {console.error('Erreur lors du chargement des tags disponibles:', err);}
     }));
 
@@ -149,6 +160,13 @@ export class SetModificationPage implements OnInit {
       }));
       this.questions.set(questionsWithDefaults);
       
+      // Store original questions for comparison
+      questionsWithDefaults.forEach(q => {
+        if (q.id) {
+          this.originalQuestionsMap.set(q.id, { ...q });
+        }
+      });
+      
       const currentTags = currentSet.tags();
       currentTags.forEach(tag => {
         this.tags.push(this.formBuilder.control(tag.name));
@@ -173,8 +191,12 @@ export class SetModificationPage implements OnInit {
   addQuestion() {
     this.editingQuestionIndex.set(null);
     this.selectedImagePreview.set(null);
-    this.questionDialogForm.reset();
-    // Add small delay to ensure dialog opens with correct state
+    this.questionDialogForm.reset({
+      questionType: 0,
+      wording: '',
+      answer: '',
+      imagePath: ''
+    });
     setTimeout(() => {
       this.isDialogOpen.set(true);
     }, 0);
@@ -204,7 +226,12 @@ export class SetModificationPage implements OnInit {
     this.isDialogOpen.set(false);
     this.editingQuestionIndex.set(null);
     this.selectedImagePreview.set(null);
-    this.questionDialogForm.reset();
+    this.questionDialogForm.reset({
+      questionType: 0,
+      wording: '',
+      answer: '',
+      imagePath: ''
+    });
   }
 
   saveQuestion() {
@@ -218,6 +245,7 @@ export class SetModificationPage implements OnInit {
     if (editIndex !== null) {
       this.questions.update(questions => {
         const updated = [...questions];
+        const questionId = updated[editIndex].id;
         updated[editIndex] = {
           ...updated[editIndex],
           questionType: questionType,
@@ -225,10 +253,29 @@ export class SetModificationPage implements OnInit {
           answer: formValue.answer || '',
           imagePreview: questionType === 1 ? (this.selectedImagePreview() || undefined) : undefined,
         };
+        
+        // Track as modified if it's an existing question (positive ID) and has changed
+        if (questionId && questionId > 0) {
+          const original = this.originalQuestionsMap.get(questionId);
+          if (original && (
+            original.questionType !== updated[editIndex].questionType ||
+            original.wording !== updated[editIndex].wording ||
+            original.answer !== updated[editIndex].answer
+          )) {
+            this.modifiedQuestionIds.update(ids => {
+              if (!ids.includes(questionId)) {
+                return [...ids, questionId];
+              }
+              return ids;
+            });
+          }
+        }
+        
         return updated;
       });
     } else {
       const tempId = this.newQuestionIdCounter--;
+      console.log('Adding new question with temp ID:', tempId);
       const questionData: QuestionDisplay = {
         id: tempId,
         questionType: questionType,
@@ -240,6 +287,8 @@ export class SetModificationPage implements OnInit {
       
       this.questions.update(questions => {
         const newQuestions = [...questions, questionData];
+        console.log('Questions array after adding:', newQuestions);
+        console.log('Question IDs:', newQuestions.map(q => q.id));
         this.newQuestionsIndices.update(indices => [...indices, newQuestions.length - 1]);
         return newQuestions;
       });
@@ -344,8 +393,8 @@ export class SetModificationPage implements OnInit {
       const tagIds = this.getTagIdsFromNames(this.tags.value);
       
       const questionPromises = this.questions().map(q => {
-        const questionData = {
-          questionType: q.questionType,
+        const questionData: IQuestion = {
+          questionType: this.questionTypeToString(q.questionType),
           wording: q.wording,
           answer: q.answer
         };
@@ -359,12 +408,17 @@ export class SetModificationPage implements OnInit {
         title: this.formGroup.get('title')?.value || '',
         isPublic: this.formGroup.get('public')?.value || false,
         lessonPath: this.pdfPath(),
-        creatorID: this.userService.loggedInUser()?.id || 0,
+        idCreator: this.userService.loggedInUser()?.id || 0,
       };
 
       let newSet: Set | null = await firstValueFrom(this.setService.postSet(setData));
-      newSet?.loadQuestions(this.setService);
-      newSet?.loadTags(this.setService);
+      
+      if (!newSet) {
+        throw new Error('Failed to create set');
+      }
+      
+      // Set the newly created set as current BEFORE adding tags and questions
+      this.setService.setCurrentSet(newSet);
       
       const tagAdditionPromises = tagIds.map(
         (t: number) => firstValueFrom(this.setService.addTag(t))
@@ -375,7 +429,13 @@ export class SetModificationPage implements OnInit {
       );
       await Promise.all([...tagAdditionPromises, ...questionAdditionPromises]);
       
-      this.subs.push(this.userService.refreshCreatedSets().subscribe());
+      // Now load the questions and tags after they've been added
+      await firstValueFrom(newSet.loadQuestions(this.setService));
+      await firstValueFrom(newSet.loadTags(this.setService));
+      
+      // Refresh the user's created sets cache before navigating
+      await firstValueFrom(this.userService.refreshCreatedSets());
+      
       this.router.navigate(['/home-page']);
       
     } catch (error) {
@@ -398,22 +458,44 @@ export class SetModificationPage implements OnInit {
       );
       await Promise.all(deletePromises);
 
+      console.log('All questions before filtering:', this.questions());
+      console.log('All question IDs:', this.questions().map(q => q.id));
       const newQuestions = this.questions().filter(q => q.id && q.id < 0);
+      console.log('New questions to create (filtered by id < 0):', newQuestions.length, newQuestions);
       const createPromises = newQuestions.map(question => {
-        const questionData = {
-          questionType: question.questionType,
+        const questionData: IQuestion = {
+          questionType: this.questionTypeToString(question.questionType),
           wording: question.wording,
           answer: question.answer
         };
+        console.log('Creating question:', questionData);
         return firstValueFrom(this.questionService.postQuestion(questionData));
       });
       const createdQuestions = await Promise.all(createPromises) as Question[];
+      console.log('Created questions:', createdQuestions);
       
       const questionAdditionPromises = createdQuestions.map(q => q.id).map(id => {
+        console.log('Adding question to set:', id);
         return firstValueFrom(this.setService.addQuestion(id));
       }
       );
       await Promise.all(questionAdditionPromises);
+      console.log('All new questions added to set');
+
+      // Update modified questions
+      const modifiedQuestions = this.questions().filter(q => 
+        q.id && q.id > 0 && this.modifiedQuestionIds().includes(q.id)
+      );
+      const updatePromises = modifiedQuestions.map(question => {
+        const questionData: IQuestion = {
+          id: question.id!,
+          questionType: this.questionTypeToString(question.questionType),
+          wording: question.wording,
+          answer: question.answer
+        };
+        return firstValueFrom(this.questionService.updateQuestion(questionData));
+      });
+      await Promise.all(updatePromises);
 
       const currentTagNames = this.tags.value;
       const originalTagNames = this.originalSetData!.tags().map(tag => tag.name);
@@ -433,17 +515,37 @@ export class SetModificationPage implements OnInit {
       await Promise.all(addTagPromises);
 
       const setUpdateData: ISet = {
+        id: currentSet.id,
         title: this.formGroup.get('title')?.value || '',
         isPublic: this.formGroup.get('public')?.value || false,
         lessonPath: this.pdfPath(),
-        creatorID: currentSet.creatorID
+        idCreator: currentSet.idCreator
       };
 
-      const updatedSet = await firstValueFrom(this.setService.updateSet(setUpdateData));
-      updatedSet?.loadQuestions(this.setService);
-      updatedSet?.loadTags(this.setService);
+      // Update the set metadata
+      console.log('Updating set with data:', setUpdateData);
+      await firstValueFrom(this.setService.updateSet(setUpdateData));
       
-      this.subs.push(this.userService.refreshCreatedSets().subscribe());
+      // Get the updated set from the service (which was updated by updateSet)
+      const updatedSet = this.setService.currentSet();
+      console.log('Current set after update:', updatedSet);
+      
+      if (updatedSet) {
+        // Force reload questions and tags from backend to ensure we have latest data
+        console.log('Force loading questions and tags from backend...');
+        await firstValueFrom(updatedSet.loadQuestions(this.setService));
+        await firstValueFrom(updatedSet.loadTags(this.setService));
+        console.log('Questions loaded:', updatedSet.questions().length);
+        console.log('Tags loaded:', updatedSet.tags().length);
+        
+        // Update sessionStorage with the complete set
+        this.setService.setCurrentSet(updatedSet);
+      }
+      
+      // Refresh the user's created sets cache AND popular sets cache
+      await firstValueFrom(this.userService.refreshCreatedSets());
+      await firstValueFrom(this.setService.getPopularSets(true));
+      
       this.router.navigate(['/set-page']);
       
     } catch (error) {

@@ -62,8 +62,8 @@ public class QuestionSetDTO {
         return isPublic;
     }
 
-    public void setPublic(boolean public_) {
-        this.isPublic = public_;
+    public void setPublic(boolean isPublic) {
+        this.isPublic = isPublic;
     }
 
     public Long getIdCreator() {
