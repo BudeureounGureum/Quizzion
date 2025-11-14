@@ -56,7 +56,7 @@ public class QuestionSetService {
         QuestionSet oldSet = findQuestionSetById(questionSetDTO.getId());
         if(questionSetDTO.getTitle() != null) oldSet.setTitle(questionSetDTO.getTitle());
         if(questionSetDTO.getLesson() != null) oldSet.setLesson(questionSetDTO.getLesson());
-        if(questionSetDTO.isPublic() != null) oldSet.setPublic(questionSetDTO.isPublic());
+        if(questionSetDTO.getIsPublic() != null) oldSet.setIsPublic(questionSetDTO.getIsPublic());
         if(questionSetDTO.getViews() != null) oldSet.setViews(questionSetDTO.getViews());
         if(questionSetDTO.getIdCreator() != null){
             oldSet.setCreator(userService.getFullUserById(questionSetDTO.getIdCreator()));

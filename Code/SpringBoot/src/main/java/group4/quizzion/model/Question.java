@@ -1,5 +1,6 @@
 package group4.quizzion.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -11,6 +12,7 @@ public class Question extends BaseEntity {
     private String wording;
     private String answer;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "set_id")
     private QuestionSet questionSet;
