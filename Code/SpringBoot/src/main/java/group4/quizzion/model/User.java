@@ -35,6 +35,12 @@ public class User extends BaseEntity {
         this.revisionStreak = revisionStreak != null ? revisionStreak : 0;
     }
 
+    public User(String username, String password, String email) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+    }
+
     public String getUsername() {
         return username;
     }
