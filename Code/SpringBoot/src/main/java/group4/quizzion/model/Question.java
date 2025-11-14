@@ -8,7 +8,7 @@ import jakarta.persistence.ManyToOne;
 public class Question extends BaseEntity {
 
     private QuestionType questionType;
-    private String statement;
+    private String wording;
     private String answer;
 
     @ManyToOne
@@ -17,9 +17,9 @@ public class Question extends BaseEntity {
 
     public Question() {}
 
-    public Question(QuestionType questionType, String statement, String answer, QuestionSet questionSet) {
+    public Question(QuestionType questionType, String wording, String answer, QuestionSet questionSet) {
         this.questionType = questionType;
-        this.statement = statement;
+        this.wording = wording;
         this.answer = answer;
         this.questionSet = questionSet;
     }
@@ -32,12 +32,12 @@ public class Question extends BaseEntity {
         this.questionType = questionType;
     }
 
-    public String getStatement() {
-        return statement;
+    public String getWording() {
+        return wording;
     }
 
-    public void setStatement(String statement) {
-        this.statement = statement;
+    public void setWording(String statement) {
+        this.wording = statement;
     }
 
     public String getAnswer() {
