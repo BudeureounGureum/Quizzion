@@ -77,6 +77,11 @@ public class UserService {
                 .stream().map(UserDTO::new).toList();
     }
 
+    public List<QuestionSetDTO> getPublicCreatedSetsByUserId(Long userId) {
+        return userRepo.findByIdAndCreatedQuestionSetIsPublicTrue(userId)
+                .stream().map(QuestionSetDTO::new).toList();
+    }
+
     public User findByUsername(String identity) {
         return userRepo.findByUsername(identity)
                 .orElseThrow(() -> new UserNotFoundException("User with username '" + identity + "' not found"));

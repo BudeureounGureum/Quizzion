@@ -67,6 +67,11 @@ public class UserController {
         return ResponseEntity.ok(userService.removeSavedSetFromUserByIds(userId, setId));
     }
 
+    @GetMapping("/{id}/publicSets")
+    public ResponseEntity<List<QuestionSetDTO>> getUserPublicCreatedSetsById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getPublicCreatedSetsByUserId(id));
+    }
+
     @GetMapping("/search={username}")
     public ResponseEntity<List<UserDTO>> searchUserByUsername(@PathVariable String username) {
         return ResponseEntity.ok(userService.searchUserByUsername(username));
