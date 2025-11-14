@@ -7,14 +7,12 @@ export class Question {
   private questionType_: number
   private wording_: string;
   private answer_: string;
-  readonly questionSet = signal<Set|null>(null);
 
   constructor(questionData: IQuestion) {
     this.id_ = questionData.id? questionData.id : -1;
-    this.questionType_ = questionData.questionType; //Tag.fromJson(questionData.questionType).getName;
+    this.questionType_ = questionData.questionType;
     this.wording_ = questionData.wording;
     this.answer_ = questionData.answer;
-    //this.questionSet.set(Set.fromJson(questionData.questionSet));
   }
 
   static fromJson(questionData: IQuestion): Question {

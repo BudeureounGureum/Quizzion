@@ -14,15 +14,9 @@ export class User {
   constructor(data: IUser){
     this.id = data.id? data.id : -1;
     this.username.set(data.username);
-    this.password.set(data.password);
+    this.password.set(data.password? data.password : '');
     this.email = data.email;
     this.revisionStreak.set(data.revisionStreak);
-    // if(data.createdSets){
-    //   this.creadtedSets.set(data.createdSets.map((set: ISet) => Set.fromJson(set)));
-    // }
-    // if(data.savedSets){
-    //   this.savedSets.set(data.savedSets.map((set: ISet) => Set.fromJson(set)));
-    // }
   }
 
   static fromJson(data: IUser): User {
@@ -32,9 +26,17 @@ export class User {
       password: data.password,
       email: data.email,
       revisionStreak: data.revisionStreak,
-      createdSets: data.createdSets? data.createdSets : undefined,
-      savedSets: data.savedSets? data.savedSets : undefined
     });
     return user;
+  }
+
+  static toJson(user: User, password: boolean): IUser {
+    return {
+      id: user.id,
+      username: user.username(),
+      password: password?user.password(): '',
+      email: user.email,
+      revisionStreak: user.revisionStreak(),
+    };
   }
 }

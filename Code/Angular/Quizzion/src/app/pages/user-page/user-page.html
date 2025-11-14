@@ -1,0 +1,57 @@
+<nav>
+  <app-navigation-banner></app-navigation-banner>
+</nav>
+
+<div class="user-page">
+  @if (isLoading()) {
+    <div class="loading">
+      <p>Chargement...</p>
+    </div>
+  } @else if (user()) {
+    <div class="user-content">
+      <div class="user-header">
+        <div class="user-avatar-large">{{ userInitial() }}</div>
+        <h1 class="user-name">{{ user()!.username() }}</h1>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="sets-section">
+        <h2>Sets publics</h2>
+        @if (publicSets().length > 0) {
+          <div class="sets-grid">
+            @for (set of publicSets(); track set.id) {
+              <div class="set-card" (click)="selectSet(set)">
+                @if (getSetImageUrl(set)) {
+                  <img [src]="getSetImageUrl(set)" alt="{{ set.title }}" class="set-image">
+                } @else {
+                  <div class="set-placeholder">
+                    <mat-icon>quiz</mat-icon>
+                  </div>
+                }
+                <div class="set-info">
+                  <h3 class="set-title">{{ set.title }}</h3>
+                  @if (set.tags().length > 0) {
+                    <div class="set-tags">
+                      @for (tag of set.tags(); track tag.id) {
+                        <span class="tag-chip">{{ tag.name }}</span>
+                      }
+                    </div>
+                  }
+                  <div class="set-stats">
+                    <span>{{ set.questions().length }} questions</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="no-sets">
+            <mat-icon>folder_open</mat-icon>
+            <p>Cet utilisateur n'a pas encore de sets publics</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

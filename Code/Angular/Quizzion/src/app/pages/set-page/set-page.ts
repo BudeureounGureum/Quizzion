@@ -1,0 +1,250 @@
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule, Location } from '@angular/common';
+import { Router, NavigationEnd } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { NavigationBanner } from '../../components/navigation-banner/navigation-banner';
+import { SetService } from '../../services/set-service';
+import { UserService } from '../../services/user-service';
+import { ImageService } from '../../services/image-service';
+import { Set } from '../../models/set';
+import { Question } from '../../models/question';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
+@Component({
+  selector: 'app-set-page',
+  imports: [
+    CommonModule,
+    NavigationBanner,
+    MatButtonModule,
+    MatIconModule
+  ],
+  templateUrl: './set-page.html',
+  styleUrl: './set-page.css',
+})
+export class SetPage implements OnInit, OnDestroy {
+  private readonly setService = inject(SetService);
+  private readonly userService = inject(UserService);
+  private readonly imageService = inject(ImageService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly subs: Subscription[] = [];
+  private readonly navigationHistory: string[] = [];
+
+  // private loadeddSet = signal(Set.fromJson({
+  //     title: 'Sample Set',
+  //     lessonPath: 'Rapport-Final-Projet-Quizzion-BOUILLER-DE-MONTAIGNE.pdf',
+  //     isPublic: true,
+  //     creatorID: 1,
+  // }));
+  readonly creatorName = signal<string>('User 1');
+  readonly flippedCards = signal<boolean[]>([]);
+  readonly tags = signal<string[]>([]);
+  readonly views = signal<number>(200);
+  readonly saves = signal<number>(50);
+  readonly isSaved = signal<boolean>(false);
+  readonly isSaving = signal<boolean>(false);
+  private wasSaved: boolean = false;
+
+  ngOnInit(): void {
+    this.subs.push(
+      this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(
+        (event: NavigationEnd) => {this.navigationHistory.push(event.urlAfterRedirects);})
+    );
+
+    const currentSet = this.setService.currentSet();
+
+    if (currentSet) {
+      this.checkIfSaved();
+    } // else {
+    //  No set selected, use sample data
+    //   this.loadeddSet().questions.set([
+    //     Question.fromJson({ id: 1, questionType: 1, wording: 'flashcard-game-page.png', answer: 'Querer' }),
+    //     Question.fromJson({ id: 2, questionType: 0, wording: 'Pouvoir', answer: 'Poder' }),
+    //     Question.fromJson({ id: 3, questionType: 0, wording: 'Manger', answer: 'Comer' }),
+    //     Question.fromJson({ id: 4, questionType: 0, wording: 'Aller', answer: 'Ir' }),
+    //     Question.fromJson({ id: 5, questionType: 0, wording: 'Dormir', answer: 'Dormir' }),
+    //     Question.fromJson({ id: 6, questionType: 0, wording: 'Jeter', answer: 'Tirar' }),
+    //     Question.fromJson({ id: 7, questionType: 0, wording: 'Acheter', answer: 'Comprar' }),
+    //     Question.fromJson({ id: 8, questionType: 0, wording: 'Avoir', answer: 'Tener' }),
+    //   ]);
+    // }
+    
+    this.flippedCards.set(Array(this.setService.currentSet()?.questions().length).fill(false));
+    
+    // this.tags.set(['Flashcards', 'Evaluation', 'Memory', 'Rain', 'abc', '123', 'Test', 'Angular', 'MoreTags', 'Extra', 'Sample', 'NotEnoughTags', 'Additional', 'Demo', 'LastOne', 'LastLastOne']);
+
+    this.incrementViewsIfNotCreator();
+  }
+
+  private get loadedSet(): Set {
+    return this.setService.currentSet()!;
+  }
+
+  private checkIfSaved(): void {
+    const loadedSetID = this.loadedSet?.id;
+
+    this.subs.push(
+      this.userService.getUserSavedSets().subscribe({
+        next: (sets) => {
+          const isSaved = sets.some(set => set.id === loadedSetID);
+          this.isSaved.set(isSaved);
+        },
+        error: (err) => {
+          console.error("Erreur lors de la verification de l'enregistrement:", err);
+          this.isSaved.set(false);
+        }
+      })
+    );
+    this.wasSaved = this.isSaved();
+  }
+
+  get setTitle(): string {
+    return this.loadedSet.title || '';
+  }
+
+  get isUserCreator(): boolean {
+    return this.userService.loggedInUser()?.id === this.loadedSet.creatorID;
+  }
+
+  get hasPdf(): boolean {
+    return !!(this.loadedSet.lessonPath && this.loadedSet.lessonPath.trim() !== '');
+  }
+
+  get hasEnoughQuestionsForMemory(): boolean {
+    return this.loadedSet.questions().length >= 12;
+  }
+
+  openPdf(): void {
+    if (this.hasPdf) {
+      const pdfUrl = this.imageService.getImageUrl(this.loadedSet.lessonPath);
+      window.open(pdfUrl, '_blank');
+    }
+  }
+
+  launchFlashcardGame(): void {
+    this.onLeave();
+    this.router.navigate(['/flashcard-game-page']);
+  }
+
+  launchExamGame(): void {
+    this.onLeave();
+    this.router.navigate(['/exam-game-page']);
+  }
+
+  launchMemoryGame(): void {
+    if (!this.hasEnoughQuestionsForMemory) return;
+    this.onLeave();
+    this.router.navigate(['/memory-game-page']);
+  }
+
+  private incrementViewsIfNotCreator(): void {
+    if (!this.isUserCreator) {
+      this.views.update(v => v + 1);
+    }
+  }
+
+  navigateToCreatorProfile(): void {
+    const creatorId = this.loadedSet.creatorID;
+    const loggedInUserId = this.userService.loggedInUser()?.id;
+    
+    if (creatorId === loggedInUserId) {
+      this.router.navigate(['saved-sets-page']);
+    } else {
+      this.router.navigate(['user-page'], { queryParams: { userId: creatorId } });
+    }
+  }
+
+  get questions(): Question[] {
+    return this.loadedSet.questions();
+  }
+
+  flipCard(index: number): void {
+    this.flippedCards.update(flipped => {
+      const updated = [...flipped];
+      updated[index] = !updated[index];
+      return updated;
+    });
+  }
+
+  isCardFlipped(index: number): boolean {
+    return this.flippedCards()[index];
+  }
+
+  getQuestionImageUrl(question: Question): string {
+    return this.imageService.getImageUrl(question.wording);
+  }
+
+  onLeave(): void {
+    this.subs.push(this.setService.addView().subscribe({
+        error: (err) => {
+          console.error("Erreur lors de l'ajout d'une vue':", err);
+        }}));
+    let changeSave: Subscription | null = null;
+    if(this.wasSaved && !this.isSaved()) {
+      changeSave = this.userService.removeSet(this.loadedSet.id).subscribe({
+        error: (err) => {
+          console.error("Erreur lors de la suppression du set enregistré:", err);
+        }
+      });
+    } else if(!this.wasSaved && this.isSaved()) {
+      changeSave = this.userService.saveSet(this.loadedSet.id).subscribe({
+        error: (err) => {
+          console.error("Erreur lors de l'enregistrement du set:", err);
+        }
+      });
+    }
+    changeSave? this.subs.push(changeSave): null;
+  }
+
+  modifySet(): void {
+    this.onLeave();
+    this.router.navigate(['set-modification-page']);
+  }
+
+  saveSet(): void {
+    if (this.isSaving()) return;
+
+    this.isSaving.set(true);
+    const newSavedState = !this.isSaved();
+    
+    setTimeout(() => {
+      this.isSaved.set(newSavedState);
+      if (newSavedState) {
+        this.saves.update(s => s + 1);
+      } else {
+        this.saves.update(s => Math.max(0, s - 1));
+      }
+      
+      setTimeout(() => {
+        this.isSaving.set(false);
+      }, 500);
+    }, 300);
+  }
+
+  goBack(): void {
+    // Find the most recent page in history that's not set-modification-page or set-page
+    let targetUrl: string | null = null;
+    
+    for (let i = this.navigationHistory.length - 2; i >= 0; i--) {
+      const url = this.navigationHistory[i];
+      if (!url.includes('set-modification-page') && !url.includes('set-page')) {
+        targetUrl = url;
+        break;
+      }
+    }
+    
+    if (targetUrl) {
+      this.onLeave();
+      this.router.navigateByUrl(targetUrl);
+    } else {
+      this.onLeave();
+      this.router.navigate(['/']);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.subs.forEach(sub => sub.unsubscribe());
+  }
+}

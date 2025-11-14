@@ -1,1 +1,111 @@
-<p>home-page works!</p>
+<nav>
+    <app-navigation-banner></app-navigation-banner>
+</nav>
+<body>
+    <div class="section">
+        <div class="sectionTitle">
+            <div class="topTitleSetup">
+                <div class="leftBorder"></div>
+                <p class="title">Sets Populaires</p>
+            </div>
+            <div class="bottomTitleSetup"></div>
+        </div>
+        <div class="setsDisplay">
+            @if (popularSetsLoading()) {
+                <div class="loadingPlaceholder center">
+                    <mat-icon class="loadingIcon">hourglass_empty</mat-icon>
+                    <p>Chargement des sets populaires...</p>
+                </div>
+            } @else if (popularSets().length === 0) {
+                <div class="emptyPlaceholder center">
+                    <mat-icon class="emptyIcon">search_off</mat-icon>
+                    <p>Aucun set populaire pour le moment</p>
+                </div>
+            } @else {
+                @for(setPreview of popularSets(); track setPreview.set.id; let idx = $index) {
+                    <div class="setDisplay" (click)="redirectToPopularSetPage(idx)">
+                        <p class="set-title">{{setPreview.set.title}}</p>
+                        <div class="creator-info">
+                            <div class="creator-avatar">{{ setPreview.creatorUsername.charAt(0).toUpperCase() }}</div>
+                            <p class="creator-name">{{setPreview.creatorUsername}}</p>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+    <div class="section">
+        <div class="sectionTitle">
+            <div class="topTitleSetup">
+                <div class="leftBorder"></div>
+                <p class="title">Sets Enregistrés</p>
+            </div>
+            <div class="bottomTitleSetup"></div>
+        </div>
+        <div class="setsDisplay">
+            @if (savedSetsLoading()) {
+                <div class="loadingPlaceholder center">
+                    <mat-icon class="loadingIcon">hourglass_empty</mat-icon>
+                    <p>Chargement de vos sets enregistrés...</p>
+                </div>
+            } @else if (savedSets().length === 0) {
+                <div class="emptyPlaceholder center">
+                    <mat-icon class="emptyIcon">bookmark_border</mat-icon>
+                    <p>Vous n'avez pas encore enregistré de sets</p>
+                </div>
+            } @else {
+                @for(setPreview of savedSets(); track setPreview.set.id; let idx = $index) {
+                    @if(idx < 5) {
+                        <div class="setDisplay" (click)="redirectToSavedSetPage(idx)">
+                            <p class="set-title">{{setPreview.set.title}}</p>
+                            <div class="creator-info">
+                                <div class="creator-avatar">{{ setPreview.creatorUsername.charAt(0).toUpperCase() }}</div>
+                                <p class="creator-name">{{setPreview.creatorUsername}}</p>
+                            </div>
+                        </div>
+                    }
+                }
+                <div class="seeMore">
+                    <a href="saved-sets-page"> Voir Plus ... </a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="section">
+        <div class="sectionTitle">
+            <div class="topTitleSetup">
+                <div class="leftBorder"></div>
+                <p class="title">Mes Sets</p>
+            </div>
+            <div class="bottomTitleSetup"></div>
+        </div>
+        <div class="setsDisplay">
+            @if (createdSetsLoading()) {
+                <div class="loadingPlaceholder center">
+                    <mat-icon class="loadingIcon">hourglass_empty</mat-icon>
+                    <p>Chargement de vos sets...</p>
+                </div>
+            } @else if (createdSets().length === 0) {
+                <div class="newSet" (click)="redirectToSetModificationPage()">
+                    <mat-icon>add</mat-icon>
+                    Nouveau Set
+                </div>
+                <div class="emptyPlaceholder">
+                    <mat-icon class="emptyIcon">library_add</mat-icon>
+                    <p>Vous n'avez pas encore créé de sets</p>
+                    <p class="emptySubtext">Créez votre premier set pour commencer !</p>
+                </div>
+            } @else {
+                @for(set of createdSets(); track set.id; let idx = $index) {
+                    <div class="setDisplay" (click)="redirectToCreatedSetPage(idx)">
+                        <p>{{set.title}}</p>
+                    </div>
+                }
+                <div class="newSet" (click)="redirectToSetModificationPage()">
+                    <mat-icon>add</mat-icon>
+                    Nouveau Set
+                </div>
+            }
+        </div>
+    </div>
+</body>
