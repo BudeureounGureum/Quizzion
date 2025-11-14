@@ -1,0 +1,36 @@
+<div id="flashcard-game-page">
+    <nav>
+        <app-navigation-banner></app-navigation-banner>
+    </nav>
+    <body>
+        <div id="flashcard-display-area">
+            <div [class]="flashcardGroupClass()">
+                <div class="flashcard" [class]="questionState()">
+                    @if(questionType()===1){
+                        <img [src]="questionCardText()" alt="Question Image" class="question-image">
+                    } @else {
+                        <span class="flashcard-text">{{questionCardText()}}</span>
+                    }
+                </div>
+                <div class="flashcard" [class]="answerState()">
+                    <span class="flashcard-text">{{answerCardText()}}</span>
+                </div>
+            </div>
+            <button id="toggleButton" [class]="toggleButtonClass()" matIconButton (click)="toggleDisplayedText()">
+                    <mat-icon>autorenew</mat-icon>
+            </button>
+        </div>
+        <div id="index"> {{index() + ' / ' + setLength}} </div>
+        <div id="action-buttons-area">
+            <button matFab extend class="action-button" (click)="redirectToSetPage()">Finir la révision</button>
+            <div id="movement-area">
+                <button class="movement-button" matIconButton (click)="previousCard()">
+                    <mat-icon>arrow_backward</mat-icon>
+                </button>
+                <button class="movement-button" matIconButton (click)="nextCard()">
+                    <mat-icon>arrow_forward</mat-icon>
+                </button>
+            </div>
+        </div>
+    </body>
+</div>

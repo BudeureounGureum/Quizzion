@@ -1,0 +1,43 @@
+<div id="navigation-bar">
+   <span id="content">
+        <h1 (click)="redirectToLandingPage()">Quizzion</h1>
+
+        @if (isLoggedIn) {
+          <div class="search-container">
+            <mat-form-field class="search-field" appearance="outline">
+              <mat-icon matPrefix>search</mat-icon>
+              <input
+                #searchInput
+                matInput
+                placeholder="Rechercher des sets ou des utilisateurs..."
+                [value]="searchQuery()"
+                (input)="onSearchInput($event)"
+                (focus)="onSearchFocus()"
+                (blur)="onSearchBlur($event)"
+                (keyup.enter)="onSearchSubmit()">
+            </mat-form-field>
+          </div>
+
+          <div class="user-info">
+            <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-trigger">
+              <div class="user-avatar">{{ userInitial }}</div>
+              <span class="user-name">{{ userName }}</span>
+            </button>
+            <mat-menu #userMenu="matMenu" xPosition="before" class="user-dropdown">
+              <button mat-menu-item (click)="redirectToSavedSets()" class="menu-profile">
+                <mat-icon>person</mat-icon>
+                <span>Mon profil</span>
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item (click)="logout()" class="menu-logout">
+                <mat-icon>logout</mat-icon>
+                <span>Se déconnecter</span>
+              </button>
+            </mat-menu>
+          </div>
+        } @else {
+          <button matButton="filled" id="LoginButton" (click)="redirectToLoginPage()">SE CONNECTER</button>
+        }
+    </span>
+</div>
+<div id="seperator"></div>

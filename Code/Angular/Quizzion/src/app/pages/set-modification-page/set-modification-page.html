@@ -1,0 +1,183 @@
+<nav>
+    <app-navigation-banner></app-navigation-banner>
+</nav>
+
+<div class="body">
+    <form [formGroup]="formGroup" (ngSubmit)="handleSubmit()">
+        <div class="titleInput">
+            <mat-form-field appearance="outline">
+                <mat-label>Titre</mat-label>
+                <input matInput type="text" formControlName="title" placeholder="Titre" required>
+            </mat-form-field>
+
+            <div class="publicToggle">
+                <span class="toggleLabel">Privé</span>
+                <mat-slide-toggle formControlName="public" color="primary"></mat-slide-toggle>
+                <span class="toggleLabel">Public</span>
+            </div>
+        </div>
+
+        <div class="tagsSection">
+            <div class="tagsDisplay">
+                @for (tag of availableTags; track tag) {
+                    <button
+                        type="button"
+                        class="tagToggleBtn"
+                        [class.selected]="isTagSelected(tag.name)"
+                        (click)="toggleTag(tag.name)"
+                        [disabled]="!isTagSelected(tag.name) && tags.length >= 10">
+                        {{ tag.name }}
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="bigButtons">
+            <div class="addQuestionBtn" (click)="addQuestion()">
+                <mat-icon>add</mat-icon>
+                <span>Ajouter une question</span>
+            </div>
+
+            <div class="addPdfBtn" [class.hasPdf]="pdfPath()">
+                <input
+                    type="file"
+                    id="pdfInput"
+                    accept=".pdf"
+                    (change)="onPdfSelected($event)"
+                    style="display: none;"
+                >
+                @if (pdfPath()) {
+                    <button type="button" class="removePdfBtn" (click)="removePdf()">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                    <div class="pdfInfo" (click)="triggerPdfUpload()">
+                        <mat-icon>picture_as_pdf</mat-icon>
+                        <span>{{ pdfPath() }}</span>
+                    </div>
+                } @else {
+                    <div class="pdfUpload" (click)="triggerPdfUpload()">
+                        <mat-icon>upload_file</mat-icon>
+                        <span>Ajouter une leçon (PDF)</span>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="questionsSection">
+            <div class="questionsGrid">
+                @for (question of questions(); track $index) {
+                    <div class="questionCard" [class.removing]="question.isRemoving" (click)="openQuestionDialog($index)">
+                        <button type="button" class="removeQuestionBtn" (click)="removeQuestion($index); $event.stopPropagation()">
+                            <mat-icon>horizontal_rule</mat-icon>
+                        </button>
+
+                        @if (question.questionType === 0) {
+                            <div class="questionContent textQuestion">
+                                <p>{{ question.wording }}</p>
+                            </div>
+                        } @else {
+                            <div class="questionContent imageQuestion">
+                                <img [src]="question.imagePreview" [alt]="'Question ' + ($index + 1)">
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="actionButtons">
+            <button type="button" mat-raised-button class="cancelBtn" (click)="handleCancel()">
+                Annuler
+            </button>
+            <button type="submit" mat-raised-button class="submitBtn" [disabled]="formGroup.invalid">
+                {{ creationMode ? 'Créer' : 'Modifier' }}
+            </button>
+            @if (!creationMode) {
+                <button type="button" mat-raised-button class="deleteBtn" (click)="openDeleteConfirmation()">
+                    Supprimer
+                </button>
+            }
+        </div>
+    </form>
+</div>
+
+@if (isDialogOpen()) {
+    <div class="dialogOverlay" (click)="closeQuestionDialog()">
+        <div class="dialogContainer" (click)="$event.stopPropagation()">
+            <form [formGroup]="questionDialogForm" (ngSubmit)="saveQuestion()">
+
+                <mat-tab-group [selectedIndex]="questionDialogForm.get('questionType')?.value || 0" (selectedIndexChange)="onQuestionTypeChange($event)">
+                    <mat-tab label="Texte">
+                        <div class="tabContent">
+                            <mat-form-field appearance="outline" class="fullWidth">
+                                <mat-label>Question</mat-label>
+                                <textarea
+                                    matInput
+                                    formControlName="wording"
+                                    placeholder="Question"
+                                    rows="5">
+                                </textarea>
+                            </mat-form-field>
+                        </div>
+                    </mat-tab>
+
+                    <mat-tab label="Image">
+                        <div class="tabContent">
+                            <div class="imageUploadArea" (click)="triggerQuestionImageUpload()">
+                                <input
+                                    type="file"
+                                    id="questionImageInput"
+                                    accept="image/*"
+                                    (change)="onQuestionImageSelected($event)"
+                                    style="display: none;"
+                                >
+                                @if (selectedImagePreview()) {
+                                    <button type="button" class="removeImageBtn" (click)="removeQuestionImage(); $event.stopPropagation()">
+                                        <mat-icon>close</mat-icon>
+                                    </button>
+                                    <div class="imagePreview">
+                                        <img [src]="selectedImagePreview()" alt="Question image">
+                                        <p>{{ questionDialogForm.get('imagePath')?.value }}</p>
+                                    </div>
+                                } @else {
+                                    <mat-icon>upload</mat-icon>
+                                    <p>Déposer le média</p>
+                                }
+                            </div>
+                        </div>
+                    </mat-tab>
+                </mat-tab-group>
+
+
+                <mat-form-field appearance="outline" class="fullWidth">
+                    <mat-label>Réponse</mat-label>
+                    <input
+                        matInput
+                        formControlName="answer"
+                        placeholder="Réponse">
+                </mat-form-field>
+
+
+                <button type="submit" mat-raised-button class="validateBtn" [disabled]="!isQuestionFormValid">
+                    Valider
+                </button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (isConfirmDeleteOpen()) {
+    <div class="dialogOverlay" (click)="closeDeleteConfirmation()">
+        <div class="confirmDialog" (click)="$event.stopPropagation()">
+            <h2>Confirmer la suppression</h2>
+            <p>Êtes-vous sûr de vouloir supprimer ce set ? Cette action est irréversible.</p>
+            <div class="confirmActions">
+                <button mat-raised-button class="cancelBtn" (click)="closeDeleteConfirmation()">
+                    Annuler
+                </button>
+                <button mat-raised-button class="deleteBtn" (click)="confirmDelete()">
+                    Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+}

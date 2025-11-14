@@ -1,0 +1,22 @@
+
+services:
+#  spring:
+#    container_name: spring-boot-api
+#    build: .
+#    ports:
+#      - "8090:8090"
+#    links:
+#      - "mysqldb"
+#    depends_on:
+#      - "mysqldb"
+
+  mysqldb:
+    container_name: quizziondb-container
+    image: mysql:latest
+    environment:
+      - 'MYSQL_DATABASE=quizziondb'
+      - 'MYSQL_PASSWORD=0000'
+      - 'MYSQL_ROOT_PASSWORD=0000'
+      - 'MYSQL_USER=user'
+    ports:
+      - "7070:3306"

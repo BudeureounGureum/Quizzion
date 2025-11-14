@@ -1,0 +1,35 @@
+app-navigation-banner {
+    width: 100%;
+}
+
+body{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 80%;
+}
+
+#landing-page-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    width: fit-content;
+    height: fit-content;
+    margin-top: 50px;
+}
+
+#register-button {
+    background: #7B1FA2 !important;
+    width: fit-content;
+    height: fit-content;
+
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 60px;
+    letter-spacing: 1.25px;
+}

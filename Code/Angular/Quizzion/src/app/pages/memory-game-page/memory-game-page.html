@@ -1,0 +1,72 @@
+<nav>
+  <app-navigation-banner></app-navigation-banner>
+</nav>
+
+<div class="game-container" [class.flash-correct]="isCorrectFlash()" [class.flash-wrong]="isWrongFlash()">
+  <div class="game-content">
+    @if (!gameCompleted()) {
+      <div class="top-bar">
+        <div class="score-section">
+          <div class="score-item wrong">
+            <mat-icon>close</mat-icon>
+            <span>{{ wrongAttempts() }}</span>
+          </div>
+          <div class="score-item correct">
+            <mat-icon>check</mat-icon>
+            <span>{{ correctPairs() }}</span>
+          </div>
+        </div>
+
+        <div class="progress">
+          <span>{{ correctPairs() }} / {{ totalPairs }}</span>
+        </div>
+      </div>
+    }
+
+    <div class="cards-grid" [class.completed]="gameCompleted()">
+      @if (!gameCompleted()) {
+        @for (card of cards(); track card.id) {
+          <div
+            class="memory-card"
+            [class.flipped]="card.isFlipped"
+            [class.matched]="card.isMatched"
+            [class.correct]="card.isCorrect"
+            [class.wrong]="card.isWrong"
+            (click)="cardClicked(card)">
+            <div class="card-inner">
+              <div class="card-back">
+                <span class="logo-text">Qi</span>
+              </div>
+              <div class="card-front">
+                <p class="card-text" [class.answer-card]="card.type === 'answer'">
+                  {{ getCardContent(card) }}
+                </p>
+              </div>
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="completion-message">
+          <mat-icon class="trophy-icon">emoji_events</mat-icon>
+          <h2>Félicitations!</h2>
+          <div class="final-stats">
+            <div class="stat-box success">
+              <span>Vous avez trouvé toutes les paires!</span>
+            </div>
+            <div class="stat-box error">
+                @if(wrongAttempts() === 0) {
+                  <span>Aucune erreur commise!</span>
+                } @else {
+                    <span>{{ wrongAttempts() }} Erreur{{ wrongAttempts() > 1 ? 's' : '' }}</span>
+                }
+            </div>
+          </div>
+          <button mat-raised-button class="return-btn" (click)="goBackToSet()">
+            <mat-icon>arrow_back</mat-icon>
+            Retour au set
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

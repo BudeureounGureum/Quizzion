@@ -1,0 +1,39 @@
+<nav>
+    <app-navigation-banner></app-navigation-banner>
+</nav>
+
+<div class="body">
+    <p id="title"> Connexion </p>
+    <form [formGroup]="formGroup" (ngSubmit)="handleSubmit()">
+
+        <div>
+            <mat-form-field appearance="fill">
+                <mat-label>Email / Nom d'utilisateur</mat-label>
+                <input matInput type="text" name="identifier" formControlName="identifier" (blur)="identifierErrorUpdate()" required>
+                <mat-icon matSuffix>person</mat-icon>
+                @if (formGroup.get('identifier')?.invalid) {
+                    <mat-error>{{identifierErrorMessage()}}</mat-error>
+                }
+            </mat-form-field>
+        </div>
+
+        <div>
+            <mat-form-field>
+                <mat-label>Mot de passe</mat-label>
+                <input matInput [type]="hidePassword() ? 'password' : 'text'" name="password" formControlName="password" (blur)="passwordErrorUpdate()" required>
+                <button matIconButton matSuffix (click)="togglePassword($event)" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword()">
+                    <mat-icon>{{hidePassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
+                </button>
+                @if (formGroup.get('password')?.invalid) {
+                    <mat-error>{{passwordErrorMessage()}}</mat-error>
+                }
+            </mat-form-field>
+        </div>
+
+        <button mat-raised-button id="submitFormButton" type="submit" [disabled]="formGroup.invalid"> Se connecter </button>
+        @if (submitErrorMessage()) {
+            <mat-error>{{submitErrorMessage()}}</mat-error>
+        }
+    </form>
+    <a href="register-page"> Pas encore de compte ? Inscrivez-vous ici </a>
+</div>
